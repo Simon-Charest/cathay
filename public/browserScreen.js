@@ -61,16 +61,15 @@ const BROWSER_ARROW_KEYS = {
   ArrowRight: 'RIGHT',
 };
 
-// Labels of the buttons used to move or look around.
-const COMPASS_LABELS = {
-  W: '↑ | W',
-  A: '← | A',
-  S: '↓ | S',
-  D: '→ | D',
-  L: '(L)ook',
+// Labels of the arrow buttons. The other direction buttons show their letter.
+const ARROW_LABELS = {
+  UP: '↑',
+  LEFT: '←',
+  DOWN: '↓',
+  RIGHT: '→',
 };
 
-// Labels of all the other buttons. Some keys have another meaning here.
+// Labels of the buttons that are not on the map.
 const MENU_LABELS = {
   L: '(L)eave',
   A: '(A)dvice',
@@ -80,12 +79,16 @@ const MENU_LABELS = {
   [CONTINUE_KEY]: '(C)ontinue',
 };
 
-// What screen readers say instead of the arrows.
+// What screen readers say for the direction buttons.
 const SPOKEN_LABELS = {
-  W: 'North, W',
-  A: 'West, A',
-  S: 'South, S',
-  D: 'East, D',
+  W: 'Move north, W',
+  A: 'Move west, A',
+  S: 'Move south, S',
+  D: 'Move east, D',
+  UP: 'Look north, up arrow',
+  LEFT: 'Look west, left arrow',
+  DOWN: 'Look south, down arrow',
+  RIGHT: 'Look east, right arrow',
 };
 
 // The title tune counts as heard once this much of it has played.
@@ -217,7 +220,7 @@ export class BrowserScreen {
     }
 
     const isCompass = keys.includes('S');
-    const labels = isCompass ? COMPASS_LABELS : MENU_LABELS;
+    const labels = isCompass ? ARROW_LABELS : MENU_LABELS;
     const buttons = keys.map((key) => {
       const button = document.createElement('button');
 
@@ -225,7 +228,7 @@ export class BrowserScreen {
       button.dataset.key = key;
       button.textContent = labels[key] ?? key;
 
-      if (isCompass && key in SPOKEN_LABELS) {
+      if (isCompass) {
         button.setAttribute('aria-label', SPOKEN_LABELS[key]);
       }
 
@@ -235,8 +238,21 @@ export class BrowserScreen {
 
     const container = findElement('buttons');
     container.classList.toggle('compass', isCompass);
-    container.replaceChildren(...buttons);
+    container.replaceChildren(...buttons, ...(isCompass ? this.createCrossLabels() : []));
     this.shownButtonKeys = keys;
+  }
+
+  /** The words in the middle of the two crosses. */
+  createCrossLabels() {
+    return ['Move', 'Look'].map((text) => {
+      const label = document.createElement('span');
+
+      label.className = text.toLowerCase();
+      label.textContent = text;
+      // The spoken label of each button already says it.
+      label.setAttribute('aria-hidden', 'true');
+      return label;
+    });
   }
 
   /** Asks for a name in a text box, so that phones show their keyboard. */
@@ -283,7 +299,7 @@ export class BrowserScreen {
       this.drawHighScores(await this.highScoreStore.load());
     } catch {
       this.drawHighScores([]);
-      error.textContent = 'The high scores could not be loaded';
+      error.textContent = 'The high scores could not be loaded.';
     }
   }
 

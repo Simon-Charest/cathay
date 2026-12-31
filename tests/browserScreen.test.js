@@ -99,10 +99,13 @@ async function hasEnded(promise) {
   return (await Promise.race([promise, nextTick])) !== pending;
 }
 
-test('shows the arrows and letters on the map', () => {
-  screen.waitForKey(['W', 'A', 'S', 'D', 'L']);
+test('shows a cross to move and a cross to look on the map', () => {
+  screen.waitForKey(['W', 'A', 'S', 'D', 'UP', 'LEFT', 'DOWN', 'RIGHT']);
 
-  assert.deepEqual(getLabels(), ['↑ | W', '← | A', '↓ | S', '→ | D', '(L)ook']);
+  assert.deepEqual(
+    getLabels(),
+    ['W', 'A', 'S', 'D', '↑', '←', '↓', '→', 'Move', 'Look'],
+  );
 });
 
 test('shows other labels in a temple', () => {

@@ -88,20 +88,19 @@ export const DIRECTIONS = Object.freeze({
 
 // --- Keys -------------------------------------------------------------------
 
-// The original used N, S, E and W. Here, W is up (north) and S is down (south).
-export const DIRECTION_KEYS = Object.freeze({
+// The original used N, S, E and W to move, and L then a direction to look.
+export const MOVE_KEYS = Object.freeze({
   W: DIRECTIONS.N,
   A: DIRECTIONS.W,
   S: DIRECTIONS.S,
   D: DIRECTIONS.E,
 });
 
-// Each arrow key does the same thing as a letter.
-export const ARROW_KEYS = Object.freeze({
-  UP: 'W',
-  LEFT: 'A',
-  DOWN: 'S',
-  RIGHT: 'D',
+export const LOOK_KEYS = Object.freeze({
+  UP: DIRECTIONS.N,
+  LEFT: DIRECTIONS.W,
+  DOWN: DIRECTIONS.S,
+  RIGHT: DIRECTIONS.E,
 });
 
 // --- Title screen bitmaps ---------------------------------------------------

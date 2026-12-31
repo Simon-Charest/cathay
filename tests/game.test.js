@@ -55,35 +55,49 @@ describe('new game', () => {
     const other = createGame();
     other.terminal.hasButtons = true;
     await other.game.showIntroduction();
-    assert.ok(other.terminal.hasShown('You have 128 days'));
+    assert.ok(other.terminal.hasShown([
+      `Honourable ${NAMES.hero},`,
+      'You have 128 days',
+      `to rescue Princess ${NAMES.princess}`,
+      'from the outlaws.',
+    ].join('\n')));
     assert.ok(!other.terminal.hasShown('Keys active'));
   });
 });
 
 describe('moving and looking', () => {
   const moves = [
-    { keys: ['W', 'UP'], row: 3, column: 5 },
-    { keys: ['A', 'LEFT'], row: 4, column: 4 },
-    { keys: ['S', 'DOWN'], row: 5, column: 5 },
-    { keys: ['D', 'RIGHT'], row: 4, column: 6 },
+    { key: 'W', arrow: 'UP', row: 3, column: 5 },
+    { key: 'A', arrow: 'LEFT', row: 4, column: 4 },
+    { key: 'S', arrow: 'DOWN', row: 5, column: 5 },
+    { key: 'D', arrow: 'RIGHT', row: 4, column: 6 },
   ];
 
-  for (const { keys, row, column } of moves) {
-    for (const key of keys) {
-      test(`${key} moves the player and costs a day`, async () => {
-        const { game } = createGame({ keys: [key] });
-        const daysBefore = game.days;
-        await game.takeTurn();
+  for (const { key, arrow, row, column } of moves) {
+    test(`${key} moves the player and costs a day`, async () => {
+      const { game } = createGame({ keys: [key] });
+      const daysBefore = game.days;
+      await game.takeTurn();
 
-        assert.deepEqual(game.player, { row, column });
-        assert.equal(game.days, daysBefore - 1);
-        assert.equal(game.score, 6);
-      });
-    }
+      assert.deepEqual(game.player, { row, column });
+      assert.equal(game.days, daysBefore - 1);
+      assert.equal(game.score, 6);
+    });
+
+    test(`${arrow} looks without moving and costs a day`, async () => {
+      const { game } = createGame({ keys: [arrow] });
+      const daysBefore = game.days;
+      await game.takeTurn();
+
+      assert.ok(game.map[row][column].isRevealed);
+      assert.deepEqual(game.player, { row: 4, column: 5 });
+      assert.equal(game.days, daysBefore - 1);
+      assert.equal(game.score, 0);
+    });
   }
 
   test('ignores other keys', async () => {
-    const { game } = createGame({ keys: ['N', 'E', '1', 'W'] });
+    const { game } = createGame({ keys: ['N', 'E', '1', 'L', 'W'] });
     await game.takeTurn();
 
     assert.deepEqual(game.player, { row: 3, column: 5 });
@@ -100,8 +114,8 @@ describe('moving and looking', () => {
     assert.ok(terminal.hasShown('the Great Wall'));
   });
 
-  test('looking reveals a square without moving', async () => {
-    const { game, terminal } = createGame({ keys: ['L', 'D'] });
+  test('looking says what is there', async () => {
+    const { game, terminal } = createGame({ keys: ['RIGHT'] });
     const cell = placeEast(game, { type: CellType.OUTLAWS, outlawCount: 12 });
     const daysBefore = game.days;
     await game.takeTurn();
@@ -159,7 +173,7 @@ describe('temples', () => {
     await game.visitTemple(temple);
 
     assert.ok(mystic.isRevealed);
-    assert.ok(terminal.hasShown('at map ref 1 1'));
+    assert.ok(terminal.hasShown('at map reference (1, 1).'));
     assert.ok(terminal.hasShown('inner self for direction'));
   });
 
@@ -250,7 +264,7 @@ describe('mystics', () => {
     await game.takeTurn();
 
     assert.ok(game.isGameOver);
-    assert.ok(terminal.hasShown('The mystic has made you\nkill yourself'));
+    assert.ok(terminal.hasShown('The Mystic has made you\nkill yourself'));
   });
 });
 
@@ -269,7 +283,7 @@ describe('dungeons', () => {
     await game.takeTurn();
 
     assert.equal(game.isGameOver, false);
-    assert.ok(terminal.hasShown("but don't have enough priests"));
+    assert.ok(terminal.hasShown("You don't have enough priests"));
   });
 
   test('opening the right one wins the game', async () => {
@@ -282,8 +296,8 @@ describe('dungeons', () => {
     assert.equal(game.score, 300 + 128 * 70 + 1000);
     assert.ok(terminal.hasShown([
       `You have found ${NAMES.princess}`,
-      'and helped her to get free',
-      'You win with 128 days left',
+      'and helped her to get free.',
+      'You win with 128 days left!',
     ].join('\n')));
   });
 

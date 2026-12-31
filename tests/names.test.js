@@ -15,7 +15,7 @@ const examples = [
   ...NAMES.priests.map((name) => [`Priest ${name}`, [`Priest ${name}`]]),
   ...NAMES.mystics.map((name) => [`${name} the Mystic`, [`${name} the Mystic`]]),
   ...NAMES.dungeons.map((name) => [`${name} Dungeon`, [`${name} Dungeon`]]),
-  ['The mystic has cast a spell', []],
+  ['The Mystic has cast a spell.', ['Mystic']],
   ['Sorry, no priests or masters', []],
   ['', []],
 ];

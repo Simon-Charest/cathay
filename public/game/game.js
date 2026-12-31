@@ -1,12 +1,12 @@
 import {
-  ARROW_KEYS,
   CellType,
   DIRECTIONS,
-  DIRECTION_KEYS,
   HelperStatus,
+  LOOK_KEYS,
   MAP_COLUMNS,
   MAP_ROWS,
   MAX_NAME_LENGTH,
+  MOVE_KEYS,
   POINTS,
   RULES,
 } from './constants.js';
@@ -157,10 +157,10 @@ export class Game {
   async showIntroduction() {
     this.terminal.playSounds(Sound.INTRODUCTION);
     this.showMessage(
-      `Honourable ${NAMES.hero}`,
+      `Honourable ${NAMES.hero},`,
       'You have 128 days',
       `to rescue Princess ${NAMES.princess}`,
-      'from the outlaws',
+      'from the outlaws.',
     );
     await this.terminal.pause(LONG_PAUSE_MS);
 
@@ -173,8 +173,8 @@ export class Game {
     this.showMessage(
       '',
       'Keys active',
-      'WASD or arrows to move',
-      '(L)ook  (Y)es  (N)o',
+      'WASD to move, arrows to look',
+      '(Y)es  (N)o',
     );
     await this.terminal.pause(LONG_PAUSE_MS);
   }
@@ -185,7 +185,7 @@ export class Game {
 
   async takeTurn() {
     if (this.days < 1) {
-      this.showPrompt('Sorry, time ran out', `${NAMES.princess} has been killed`);
+      this.showPrompt('Sorry, time ran out.', `${NAMES.princess} has been killed.`);
       await this.killPlayer();
       return;
     }
@@ -193,23 +193,26 @@ export class Game {
     if (!this.canStillOpenDungeon()) {
       this.showMessage(
         'There are not enough helpers',
-        'left to open the dungeon',
+        'left to open the dungeon.',
         `${NAMES.princess} is doomed to`,
-        'a horrible death',
+        'a horrible death.',
       );
       await this.terminal.pause(MESSAGE_PAUSE_MS);
       this.isGameOver = true;
       return;
     }
 
-    this.showPrompt('', '         Your move');
+    this.showPrompt('', '         Your move:');
     this.terminal.playSounds(Sound.CHIME, Sound.ENDLESS_WIND);
-    const key = await this.waitForOneOf(['W', 'A', 'S', 'D', 'L']);
+    const key = await this.waitForOneOf([
+      ...Object.keys(MOVE_KEYS),
+      ...Object.keys(LOOK_KEYS),
+    ]);
 
-    if (key === 'L') {
-      await this.look();
+    if (key in LOOK_KEYS) {
+      await this.look(LOOK_KEYS[key]);
     } else {
-      await this.move(DIRECTION_KEYS[key]);
+      await this.move(MOVE_KEYS[key]);
     }
   }
 
@@ -226,12 +229,7 @@ export class Game {
   }
 
   /** Reveals a neighbouring square without going there. Costs one day. */
-  async look() {
-    this.showPrompt('In which direction', 'do you want to look');
-    this.terminal.playSounds(Sound.WIND);
-
-    const key = await this.waitForOneOf(['W', 'A', 'S', 'D']);
-    const direction = DIRECTION_KEYS[key];
+  async look(direction) {
     const cell = this.getNeighbour(this.player, direction);
 
     if (cell === null) {
@@ -252,15 +250,15 @@ export class Game {
   describeCell(cell) {
     switch (cell.type) {
       case CellType.OUTLAWS:
-        return `a band of ${cell.outlawCount} outlaws`;
+        return `a band of ${cell.outlawCount} outlaws.`;
       case CellType.TEMPLE:
-        return `${cell.name} Temple`;
+        return `${cell.name} Temple.`;
       case CellType.MYSTIC:
-        return `${cell.name} the Mystic`;
+        return `${cell.name} the Mystic.`;
       case CellType.DUNGEON:
-        return `${cell.name} Dungeon`;
+        return `${cell.name} Dungeon.`;
       default:
-        return 'empty land';
+        return 'empty land.';
     }
   }
 
@@ -298,7 +296,7 @@ export class Game {
   async showGreatWallMessage() {
     this.showPrompt(
       'That is on the other side of',
-      'the Great Wall. Try again',
+      'the Great Wall. Try again.',
     );
     await this.terminal.pause(MESSAGE_PAUSE_MS);
   }
@@ -307,7 +305,7 @@ export class Game {
   enterVacantArea(cell) {
     cell.isRevealed = true;
     this.score += POINTS.VACANT_AREA;
-    this.showMessage('You are in a vacant area');
+    this.showMessage('You are in a vacant area.');
   }
 
   // ==========================================================================
@@ -332,7 +330,7 @@ export class Game {
       }
 
       this.showMessage(
-        `This is the ${temple.name} Temple`,
+        `This is the ${temple.name} Temple.`,
         ...menuLines,
       );
       this.terminal.playSounds(Sound.CHIME, Sound.ENDLESS_WIND);
@@ -340,7 +338,7 @@ export class Game {
       const key = await this.waitForOneOf(['A', 'H', 'L']);
 
       // Keep the temple's name but clear the menu.
-      this.showMessage(`This is the ${temple.name} Temple`);
+      this.showMessage(`This is the ${temple.name} Temple.`);
 
       if (key === 'L') {
         return;
@@ -376,23 +374,23 @@ export class Game {
     // The original froze when there was nothing left to discover. Here the
     // player gets the same answer as when the temple has no advice left.
     if (discovery === null) {
-      this.showPrompt('You must look to your', 'inner self for direction');
+      this.showPrompt('You must look to', 'your inner self for direction.');
       await this.terminal.pause(MESSAGE_PAUSE_MS);
       return;
     }
 
     const { cell, advice } = discovery;
-    const mapReference = `${cell.column + 1} ${cell.row + 1}`;
+    const mapReference = `${cell.column + 1}, ${cell.row + 1}`;
 
     cell.isRevealed = true;
-    this.showPrompt(advice, `at map ref ${mapReference}`);
+    this.showPrompt(advice, `at map reference (${mapReference}).`);
     await this.terminal.pause(MESSAGE_PAUSE_MS);
   }
 
   findUndiscoveredPlace() {
     const topics = [
       { type: CellType.TEMPLE, advice: 'You may find some assistance' },
-      { type: CellType.MYSTIC, advice: 'You must avoid the mystic' },
+      { type: CellType.MYSTIC, advice: 'You must avoid the Mystic' },
       { type: CellType.DUNGEON, advice: 'The outlaws have a dungeon' },
     ];
 
@@ -423,18 +421,18 @@ export class Game {
       temple.mastersLeft -= 1;
       this.score += POINTS.MASTER_JOINS;
       const master = this.recruitRandomHelper(this.masters);
-      this.showPrompt(`Master ${master.name}`, 'will go with you');
+      this.showPrompt(`Master ${master.name}`, 'will go with you.');
       this.terminal.playSounds(Sound.MASTER_JOINS, Sound.WIND);
     } else if (isPriestAvailable) {
       temple.priestsLeft -= 1;
       this.score += POINTS.PRIEST_JOINS;
       const priest = this.recruitRandomHelper(this.priests);
-      this.showPrompt(`Priest ${priest.name}`, 'will go with you');
+      this.showPrompt(`Priest ${priest.name}`, 'will go with you.');
       this.terminal.playSounds(Sound.PRIEST_JOINS, Sound.WIND);
     } else {
       this.showPrompt(
         'Sorry, no priests or masters',
-        'left to spare in this temple',
+        'left to spare in this temple.',
       );
     }
 
@@ -462,7 +460,7 @@ export class Game {
     this.days -= 1;
     this.showMessage(
       'Oh no, you ran into a band of',
-      `${outlawCount} outlaws`,
+      `${outlawCount} outlaws.`,
     );
     this.terminal.playSounds(
       createFightSound(outlawCount, this.random),
@@ -473,7 +471,7 @@ export class Game {
     const helpersToSurvive = outlawCount / RULES.OUTLAWS_PER_HELPER_TO_SURVIVE;
 
     if (this.countHelpers() < helpersToSurvive) {
-      this.showMessage('', 'You have been killed', 'by the outlaws');
+      this.showMessage('', 'You have been killed', 'by the outlaws.');
       await this.killPlayer();
       return;
     }
@@ -498,7 +496,7 @@ export class Game {
       'All of the outlaws have been',
       'killed. Good fight, but',
       `it took ${extraDays + 1} days`,
-      'to defeat them',
+      'to defeat them.',
     );
     await this.terminal.pause(MESSAGE_PAUSE_MS);
 
@@ -525,7 +523,7 @@ export class Game {
 
       casualtiesLeft -= 1;
       this.score += POINTS.PRIEST_DIES;
-      this.showPrompt(`Priest ${priest.name}`, 'dies fighting the outlaws');
+      this.showPrompt(`Priest ${priest.name}`, 'dies fighting the outlaws.');
       this.terminal.playSounds(Sound.HELPER_DIES, Sound.WIND);
       await this.terminal.pause(MESSAGE_PAUSE_MS);
     }
@@ -535,7 +533,7 @@ export class Game {
     for (let count = 0; count < masterCasualties; count += 1) {
       const master = this.killRandomHelper(this.masters);
 
-      this.showPrompt(`Master ${master.name}`, 'dies in the battle');
+      this.showPrompt(`Master ${master.name}`, 'dies in the battle.');
       this.terminal.playSounds(Sound.HELPER_DIES, Sound.WIND);
       await this.terminal.pause(MESSAGE_PAUSE_MS);
     }
@@ -553,7 +551,7 @@ export class Game {
       'All your assistants have',
       'been killed by the outlaws.',
       'You barely escape',
-      'with your life',
+      'with your life.',
     );
 
     for (const helper of [...this.priests, ...this.masters]) {
@@ -600,7 +598,7 @@ export class Game {
     cell.isRevealed = true;
     this.showMessage(
       'You are now in the land of',
-      `${cell.name} the Mystic`,
+      `${cell.name} the Mystic.`,
     );
     this.terminal.playSounds(Sound.MYSTIC, Sound.WIND);
     await this.terminal.pause(MESSAGE_PAUSE_MS);
@@ -622,13 +620,13 @@ export class Game {
 
       this.movePlayerTo(destination);
       this.showPrompt(
-        'The mystic has cast a spell',
-        'You are now somewhere else',
+        'The Mystic has cast a spell.',
+        'You are now somewhere else.',
       );
       await this.terminal.pause(MESSAGE_PAUSE_MS);
       this.enterVacantArea(destination);
     } else {
-      this.showPrompt('The mystic has made you', 'kill yourself');
+      this.showPrompt('The Mystic has made you', 'kill yourself.');
       await this.killPlayer();
     }
   }
@@ -642,8 +640,8 @@ export class Game {
     this.days -= daysTaken;
     this.score += POINTS.MYSTIC_DEFEATED;
     this.showPrompt(
-      'You have defeated the mystic',
-      `but took ${daysTaken} days to do it`,
+      'You have defeated the Mystic',
+      `but took ${daysTaken} days to do it.`,
     );
     await this.terminal.pause(MESSAGE_PAUSE_MS);
 
@@ -662,7 +660,7 @@ export class Game {
       this.score += POINTS.FIRST_DUNGEON_VISIT;
     }
 
-    this.showMessage('You are at the', `${dungeon.name} Dungeon`);
+    this.showMessage('You are at the', `${dungeon.name} Dungeon.`);
     this.terminal.playSounds(Sound.DUNGEON, Sound.WIND);
 
     const hasEnoughHelpers =
@@ -671,14 +669,14 @@ export class Game {
 
     if (!hasEnoughHelpers) {
       this.showPrompt(
-        "but don't have enough priests",
-        'and masters to open it',
+        "You don't have enough priests",
+        'and masters to open it.',
       );
       await this.terminal.pause(MESSAGE_PAUSE_MS);
       return;
     }
 
-    this.showPrompt('Do you want to open', 'the dungeon');
+    this.showPrompt('Do you want to open', 'the dungeon?');
     this.terminal.playSounds(Sound.CHIME, Sound.ENDLESS_WIND);
     const key = await this.waitForOneOf(['Y', 'N']);
 
@@ -696,7 +694,7 @@ export class Game {
     this.days -= daysLost;
     this.showPrompt(
       `Wrong dungeon! ${NAMES.princess} is not`,
-      `here. You lose ${daysLost} days`,
+      `here. You lose ${daysLost} days.`,
     );
     await this.terminal.pause(MESSAGE_PAUSE_MS);
   }
@@ -713,8 +711,8 @@ export class Game {
 
     this.showMessage(
       `You have found ${NAMES.princess}`,
-      'and helped her to get free',
-      `You win with ${this.days} days left`,
+      'and helped her to get free.',
+      `You win with ${this.days} days left!`,
     );
     this.terminal.playSounds(Sound.VICTORY);
     await this.terminal.pause(LONG_PAUSE_MS);
@@ -770,14 +768,14 @@ export class Game {
     } catch (error) {
       // Keep playing: the score is still remembered until the game closes.
       this.highScores = insertHighScore(this.highScores, entry);
-      this.showMessage('', 'Your high score', 'could not be saved');
+      this.showMessage('', 'Your high score', 'could not be saved.');
       await this.terminal.pause(MESSAGE_PAUSE_MS);
     }
   }
 
   /** Reads a name made only of letters, as in the original. */
   askForName() {
-    this.showMessage('', 'Please enter your name');
+    this.showMessage('', 'Please enter your name:');
     this.terminal.playSounds(Sound.BEEP);
 
     return this.terminal.readName(MAX_NAME_LENGTH, (typedName) => {
@@ -810,7 +808,7 @@ export class Game {
       }
 
       if (key === '2') {
-        this.showMessage('', 'Your wish is my command');
+        this.showMessage('', 'Your wish is my command.');
         await this.terminal.pause(SHORT_PAUSE_MS);
         return true;
       }
@@ -885,15 +883,8 @@ export class Game {
 
   /** Ignores every key except the ones listed. */
   async waitForOneOf(allowedKeys) {
-    // The arrows only stand for W, A, S and D on the map. In a temple, A means
-    // "advice", and the left arrow must not ask for it.
-    const isChoosingDirection = allowedKeys.includes('W');
-
     while (true) {
-      const pressedKey = await this.terminal.waitForKey(allowedKeys);
-      const key = isChoosingDirection
-        ? (ARROW_KEYS[pressedKey] ?? pressedKey)
-        : pressedKey;
+      const key = await this.terminal.waitForKey(allowedKeys);
 
       if (allowedKeys.includes(key)) {
         // Don't let old sounds pile up when the player is quick.

@@ -1,10 +1,10 @@
 import readline from 'node:readline';
 
 import {
-  ARROW_KEYS,
   CellType,
   HIGH_SCORE_COUNT,
   LOGO_BITMAP,
+  LOOK_KEYS,
   MAP_COLUMNS,
   SIGNATURE_BITMAP,
 } from '../public/game/constants.js';
@@ -154,7 +154,7 @@ export class Terminal {
     // Arrow keys: "up" becomes "UP", and so on.
     const upperCaseName = key.name?.toUpperCase();
 
-    if (upperCaseName in ARROW_KEYS) {
+    if (upperCaseName in LOOK_KEYS) {
       return upperCaseName;
     }
 

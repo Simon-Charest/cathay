@@ -115,21 +115,30 @@ h1 {
   display: none;
 }
 
-/* Directions are laid out like a compass, with LOOK in the middle. */
+/* Two crosses: letters to move on the left, arrows to look on the right. */
 #buttons.compass {
   display: grid;
   grid-template-areas:
-    '. north .'
-    'west look east'
-    '. south .';
-  grid-template-columns: repeat(3, 6rem);
+    '. w . . . up .'
+    'a move d . left look right'
+    '. s . . . down .';
+  grid-template-columns:
+    repeat(3, minmax(0, 3.5rem)) minmax(0, 2rem) repeat(3, minmax(0, 3.5rem));
+  align-items: center;
+  text-align: center;
 }
 
-.compass [data-key='W'] { grid-area: north; }
-.compass [data-key='A'] { grid-area: west; }
-.compass [data-key='S'] { grid-area: south; }
-.compass [data-key='D'] { grid-area: east; }
-.compass [data-key='L'] { grid-area: look; }
+.compass button { padding: 0; }
+.compass [data-key='W'] { grid-area: w; }
+.compass [data-key='A'] { grid-area: a; }
+.compass [data-key='S'] { grid-area: s; }
+.compass [data-key='D'] { grid-area: d; }
+.compass [data-key='UP'] { grid-area: up; }
+.compass [data-key='LEFT'] { grid-area: left; }
+.compass [data-key='DOWN'] { grid-area: down; }
+.compass [data-key='RIGHT'] { grid-area: right; }
+.compass .move { grid-area: move; }
+.compass .look { grid-area: look; }
 
 button,
 input {

@@ -98,6 +98,7 @@ export const NAMES = parseNames(await loadNames());
 const HIGHLIGHTED_NAMES = [
   `Honourable ${NAMES.hero}`,
   'Princess',
+  'Mystic',
   NAMES.princess,
   ...NAMES.temples.map((name) => `${name} Temple`),
   ...NAMES.mystics.map((name) => `${name} the Mystic`),
