@@ -188,7 +188,7 @@ test('I opens and closes the high scores', async () => {
   pressKey('i');
   await hasEnded(Promise.resolve());
   assert.ok(areHighScoresShown());
-  assert.equal(elements['high-score-list'].children.length, 2);
+  assert.equal(elements['high-score-list'].children.length, 20);
   assert.equal(elements['high-score-list'].children[0].textContent, 'ANN 900*');
   assert.equal(
     elements['high-score-list'].children[1].textContent,

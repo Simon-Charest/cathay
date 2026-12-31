@@ -1,4 +1,5 @@
 import {
+  HIGH_SCORE_COUNT,
   CellType,
   LOGO_BITMAP,
   MAP_COLUMNS,
@@ -357,16 +358,22 @@ export class BrowserScreen {
   }
 
   drawHighScores(highScores) {
-    const items = highScores.map((entry) => {
+    const items = [];
+
+    // Like the original, shows every place, even the empty ones.
+    for (let index = 0; index < HIGH_SCORE_COUNT; index += 1) {
+      const entry = highScores[index];
       const item = document.createElement('li');
       const score = document.createElement('span');
 
       // A star marks the games where the princess was rescued. The others get a
       // space, to keep the scores aligned.
-      score.textContent = `${entry.score}${entry.hasWon ? '*' : '\u00a0'}`;
-      item.append(`${entry.name} `, score);
-      return item;
-    });
+      score.textContent = entry
+        ? `${entry.score}${entry.hasWon ? '*' : '\u00a0'}`
+        : '';
+      item.append(entry ? `${entry.name} ` : '', score);
+      items.push(item);
+    }
 
     findElement('high-score-list').replaceChildren(...items);
   }
