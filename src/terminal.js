@@ -292,20 +292,33 @@ export class Terminal {
 
   drawHighScores(highScores) {
     const lineWidth = 22;
-    const lines = ['', '            HIGH SCORE LIST', ''];
+    const places = [];
 
     for (let index = 0; index < HIGH_SCORE_COUNT; index += 1) {
       const entry = highScores[index];
       const name = entry ? entry.name : '';
       const score = entry ? String(entry.score) : '';
       // A star marks the games where the princess was rescued.
-      const star = entry?.hasWon ? '*' : '';
+      const star = entry?.hasWon ? '*' : ' ';
       const dots = '.'.repeat(lineWidth - name.length - score.length);
 
-      lines.push(`     ${index + 1}. ${name}${dots}${score}${star}`);
+      const place = String(index + 1).padStart(2);
+      places.push(`${place}. ${name}${dots}${score}${star}`);
     }
 
-    lines.push('', '       PRESS ANY KEY WHEN READY');
-    this.drawLines(lines);
+    // Two columns, because the whole list is taller than the window.
+    const rowCount = Math.ceil(places.length / 2);
+    const rows = places
+      .slice(0, rowCount)
+      .map((place, row) => `  ${place}    ${places[rowCount + row] ?? ''}`);
+
+    this.drawLines([
+      '',
+      '                         HIGH SCORE LIST',
+      '',
+      ...rows,
+      '',
+      '                     PRESS ANY KEY WHEN READY',
+    ]);
   }
 }

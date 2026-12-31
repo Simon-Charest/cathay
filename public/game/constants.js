@@ -73,7 +73,8 @@ export const POINTS = Object.freeze({
   PER_DAY_LEFT: 70,
 });
 
-export const HIGH_SCORE_COUNT = 5;
+// The original kept 5.
+export const HIGH_SCORE_COUNT = 20;
 export const MAX_NAME_LENGTH = 15;
 
 // --- Directions the player can move or look in ------------------------------

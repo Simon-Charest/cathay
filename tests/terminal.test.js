@@ -65,3 +65,16 @@ test('marks the scores of won games with a star', (context) => {
   assert.match(output, /ANN\.+900\*/);
   assert.match(output, /BOB\.+40(?!\*)/);
 });
+
+test('fits the whole high score list in a 66 x 24 window', (context) => {
+  const entry = { name: 'ABCDEFGHIJKLMNO', score: 99999, hasWon: true };
+  const write = context.mock.method(process.stdout, 'write', () => true);
+  new Terminal().drawHighScores(Array(20).fill(entry));
+  const output = write.mock.calls.map((call) => call.arguments[0]).join('');
+  write.mock.restore();
+
+  const lines = output.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').split('\r\n');
+  assert.equal(output.match(/99999\*/g).length, 20);
+  assert.ok(lines.length <= 24);
+  assert.ok(lines.every((line) => line.length <= 66));
+});
