@@ -1,6 +1,6 @@
-# CATHAY
+# Cathay
 
-A Node.js port of CATHAY, a TI-99/4A Extended BASIC game by Barry Gibbins at Merlin Programs.
+A Node.js port of Cathay, a TI-99/4A Extended BASIC game by Barry Gibbins at Merlin Programs.
 It needs Node.js 18 or later and has no other dependencies.
 
 | Command | What it does |

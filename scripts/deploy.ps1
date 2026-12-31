@@ -7,7 +7,7 @@ param(
     [string]$EnvFile = (Join-Path (Split-Path -Parent $PSScriptRoot) '.env')
 )
 
-# Deploys CATHAY to the web server described in .env. This file is public, so
+# Deploys Cathay to the web server described in .env. This file is public, so
 # nothing about the server may be written here.
 #
 # 1. Runs the unit tests. If one fails, nothing is deployed.
@@ -237,10 +237,10 @@ finally {
 $url = "https://$server/"
 try {
     $page = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 20
-    if ($page.Content -notmatch '<title>CATHAY</title>') {
+    if ($page.Content -notmatch '<title>Cathay</title>') {
         throw 'another page answered'
     }
-    Write-Host "== CATHAY is live at $url"
+    Write-Host "== Cathay is live at $url"
 }
 catch {
     Write-Warning "The game is installed, but $url does not show it from here yet: $($_.Exception.Message)"

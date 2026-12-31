@@ -86,7 +86,7 @@ export function placeEast(game, contents) {
 export function createTemple() {
   return {
     type: CellType.TEMPLE,
-    name: 'YANGTZE',
+    name: 'Yangtze',
     priestsLeft: 3,
     mastersLeft: 1,
     adviceLeft: 1,

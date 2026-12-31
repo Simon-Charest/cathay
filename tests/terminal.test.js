@@ -48,9 +48,9 @@ test('reads a name made of letters only', async () => {
 });
 
 test('shows names in bold', () => {
-  const line = new Terminal().highlightNames(`THIS IS THE ${NAMES.temples[0]} TEMPLE`);
+  const line = new Terminal().highlightNames(`This is the ${NAMES.temples[0]} Temple`);
 
-  assert.equal(line, `THIS IS THE \x1b[1m${NAMES.temples[0]} TEMPLE\x1b[0m`);
+  assert.equal(line, `This is the \x1b[1m${NAMES.temples[0]} Temple\x1b[0m`);
 });
 
 test('marks the scores of won games with a star', (context) => {

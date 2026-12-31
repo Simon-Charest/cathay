@@ -80,10 +80,10 @@ export const MAX_NAME_LENGTH = 15;
 // --- Directions the player can move or look in ------------------------------
 
 export const DIRECTIONS = Object.freeze({
-  N: { name: 'NORTH', rowStep: -1, columnStep: 0 },
-  S: { name: 'SOUTH', rowStep: 1, columnStep: 0 },
-  E: { name: 'EAST', rowStep: 0, columnStep: 1 },
-  W: { name: 'WEST', rowStep: 0, columnStep: -1 },
+  N: { name: 'north', rowStep: -1, columnStep: 0 },
+  S: { name: 'south', rowStep: 1, columnStep: 0 },
+  E: { name: 'east', rowStep: 0, columnStep: 1 },
+  W: { name: 'west', rowStep: 0, columnStep: -1 },
 });
 
 // --- Keys -------------------------------------------------------------------

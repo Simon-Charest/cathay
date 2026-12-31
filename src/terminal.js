@@ -221,16 +221,16 @@ export class Terminal {
 
     this.drawLines([
       '',
-      '                        MERLIN PROGRAMS',
-      '                            PRESENTS',
+      '                        Merlin Programs',
+      '                            presents',
       '',
       ...logoLines.map((line) => Color.RED + line),
       '',
-      '                               BY',
+      '                               by',
       '',
       ...signatureLines.map((line) => Color.CYAN + line),
       '',
-      `${Color.GRAY}         PRESS ANY KEY TO CONTINUE, CTRL+C TO QUIT`,
+      `${Color.GRAY}         Press any key to continue, Ctrl+C to quit`,
     ]);
   }
 
@@ -244,7 +244,7 @@ export class Terminal {
     ];
 
     this.drawLines([
-      `${Color.WHITE} MOVES   PRIESTS   MASTERS  SCORE`,
+      `${Color.WHITE} Moves   Priests   Masters  Score`,
       ` ${statusValues.join('')}`,
       ...this.buildMapLines(map, player),
       ...messageLines.map((line) => ` ${this.highlightNames(line)}`),
@@ -314,11 +314,11 @@ export class Terminal {
 
     this.drawLines([
       '',
-      '                         HIGH SCORE LIST',
+      '                         High score list',
       '',
       ...rows,
       '',
-      '                     PRESS ANY KEY WHEN READY',
+      '                     Press any key when ready',
     ]);
   }
 }

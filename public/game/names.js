@@ -44,7 +44,7 @@ export function parseNames(names) {
       typeof name === 'string' && name.trim() !== '',
       `"${key}" has an empty or missing name`,
     );
-    return name.trim().toUpperCase();
+    return name.trim();
   };
 
   const parseList = (key, minimumCount) => {
@@ -57,7 +57,7 @@ export function parseNames(names) {
 
     const parsedList = list.map((name) => parseName(name, key));
     check(
-      new Set(parsedList).size === parsedList.length,
+      new Set(parsedList.map((name) => name.toLowerCase())).size === list.length,
       `"${key}" has the same name twice`,
     );
     return parsedList;
@@ -96,14 +96,14 @@ export const NAMES = parseNames(await loadNames());
 // Every title and name that stands out in the messages. The longest come first,
 // in case a name is the beginning of another one.
 const HIGHLIGHTED_NAMES = [
-  `HONOURABLE ${NAMES.hero}`,
-  'PRINCESS',
+  `Honourable ${NAMES.hero}`,
+  'Princess',
   NAMES.princess,
-  ...NAMES.temples.map((name) => `${name} TEMPLE`),
-  ...NAMES.mystics.map((name) => `${name} THE MYSTIC`),
-  ...NAMES.dungeons.map((name) => `${name} DUNGEON`),
-  ...NAMES.priests.map((name) => `PRIEST ${name}`),
-  ...NAMES.masters.map((name) => `MASTER ${name}`),
+  ...NAMES.temples.map((name) => `${name} Temple`),
+  ...NAMES.mystics.map((name) => `${name} the Mystic`),
+  ...NAMES.dungeons.map((name) => `${name} Dungeon`),
+  ...NAMES.priests.map((name) => `Priest ${name}`),
+  ...NAMES.masters.map((name) => `Master ${name}`),
 ].sort((first, second) => second.length - first.length);
 
 /** Lets a name contain characters that mean something else in a pattern. */
@@ -116,9 +116,9 @@ const NAME_PATTERN = new RegExp(`(${HIGHLIGHTED_NAMES.map(escapePattern).join('|
 
 /**
  * Cuts a message into parts, to show the names in another colour.
- * Example: "THIS IS THE YANGTZE TEMPLE" becomes
- *   { text: 'THIS IS THE ', isName: false }
- *   { text: 'YANGTZE TEMPLE', isName: true }
+ * Example: "This is the Yangtze Temple" becomes
+ *   { text: 'This is the ', isName: false }
+ *   { text: 'Yangtze Temple', isName: true }
  */
 export function splitNames(message) {
   return message

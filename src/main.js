@@ -4,7 +4,7 @@ import { Terminal } from './terminal.js';
 
 async function main() {
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
-    console.error('CATHAY must be run in an interactive terminal.');
+    console.error('Cathay must be run in an interactive terminal.');
     process.exitCode = 1;
     return;
   }

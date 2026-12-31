@@ -283,7 +283,7 @@ export class BrowserScreen {
       this.drawHighScores(await this.highScoreStore.load());
     } catch {
       this.drawHighScores([]);
-      error.textContent = 'THE HIGH SCORES COULD NOT BE LOADED';
+      error.textContent = 'The high scores could not be loaded';
     }
   }
 
@@ -336,7 +336,7 @@ export class BrowserScreen {
     this.drawBitmap(LOGO_BITMAP, left, 40, Palette.DARK_RED, scale);
     this.drawBitmap(SIGNATURE_BITMAP, left, 100, Palette.GRAY, scale);
 
-    this.showMessage(['MERLIN PROGRAMS', 'PRESENTS']);
+    this.showMessage(['Merlin Programs', 'presents']);
   }
 
   drawGame({ days, priestCount, masterCount, score, map, player, messageLines }) {

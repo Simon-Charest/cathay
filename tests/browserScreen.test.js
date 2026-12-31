@@ -252,7 +252,7 @@ test('says when the high scores cannot be loaded', async () => {
   pressKey('i');
   await hasEnded(Promise.resolve());
 
-  assert.match(elements['high-scores-error'].textContent, /COULD NOT BE LOADED/);
+  assert.match(elements['high-scores-error'].textContent, /could not be loaded/);
 });
 
 test('the title screen clears the previous game', () => {

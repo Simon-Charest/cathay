@@ -195,6 +195,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const highScoreFile = new HighScoreFile(process.env.HIGH_SCORE_FILE);
 
   createServer(highScoreFile).listen(PORT, HOST, () => {
-    console.log(`CATHAY is running at http://${HOST}:${PORT}`);
+    console.log(`Cathay is running at http://${HOST}:${PORT}`);
   });
 }

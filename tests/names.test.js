@@ -8,15 +8,15 @@ const findNames = (message) => (
 );
 
 const examples = [
-  [`HONOURABLE ${NAMES.hero}`, [`HONOURABLE ${NAMES.hero}`]],
-  [`TO RESCUE PRINCESS ${NAMES.princess}`, ['PRINCESS', NAMES.princess]],
-  ...NAMES.temples.map((name) => [`THIS IS THE ${name} TEMPLE`, [`${name} TEMPLE`]]),
-  ...NAMES.masters.map((name) => [`MASTER ${name}`, [`MASTER ${name}`]]),
-  ...NAMES.priests.map((name) => [`PRIEST ${name}`, [`PRIEST ${name}`]]),
-  ...NAMES.mystics.map((name) => [`${name} THE MYSTIC`, [`${name} THE MYSTIC`]]),
-  ...NAMES.dungeons.map((name) => [`${name} DUNGEON`, [`${name} DUNGEON`]]),
-  ['THE MYSTIC HAS CAST A SPELL', []],
-  ['SORRY NO PRIESTS OR MASTERS', []],
+  [`Honourable ${NAMES.hero}`, [`Honourable ${NAMES.hero}`]],
+  [`to rescue Princess ${NAMES.princess}`, ['Princess', NAMES.princess]],
+  ...NAMES.temples.map((name) => [`This is the ${name} Temple`, [`${name} Temple`]]),
+  ...NAMES.masters.map((name) => [`Master ${name}`, [`Master ${name}`]]),
+  ...NAMES.priests.map((name) => [`Priest ${name}`, [`Priest ${name}`]]),
+  ...NAMES.mystics.map((name) => [`${name} the Mystic`, [`${name} the Mystic`]]),
+  ...NAMES.dungeons.map((name) => [`${name} Dungeon`, [`${name} Dungeon`]]),
+  ['The mystic has cast a spell', []],
+  ['Sorry, no priests or masters', []],
   ['', []],
 ];
 
@@ -29,8 +29,8 @@ for (const [message, names] of examples) {
   });
 }
 
-test('accepts names in lower case', () => {
-  assert.equal(parseNames({ ...NAMES, hero: ' Zhu Xi ' }).hero, 'ZHU XI');
+test('keeps names as they are written, without spaces around them', () => {
+  assert.equal(parseNames({ ...NAMES, hero: ' Zhu Xi ' }).hero, 'Zhu Xi');
 });
 
 const mistakes = [

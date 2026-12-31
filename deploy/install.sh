@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs or updates CATHAY on a Debian or Ubuntu server that uses nginx.
+# Installs or updates Cathay on a Debian or Ubuntu server that uses nginx.
 #
 # scripts/deploy.ps1 uploads the game and runs this as root:
 #
@@ -97,9 +97,9 @@ chown -R root:root "$app_dir.new"
 chmod -R u=rwX,go=rX "$app_dir.new"
 
 cat > "$service_file" <<EOF
-# Written by CATHAY's deploy/install.sh. The next deployment overwrites changes.
+# Written by Cathay's deploy/install.sh. The next deployment overwrites changes.
 [Unit]
-Description=CATHAY web game
+Description=Cathay web game
 After=network.target
 
 [Service]
@@ -202,7 +202,7 @@ write_site() {
     }"
 
     {
-        echo "# Written by CATHAY's deploy/install.sh. The next deployment overwrites changes."
+        echo "# Written by Cathay's deploy/install.sh. The next deployment overwrites changes."
         echo "server {"
         echo "    listen 80;"
         if [ "$ipv6" -eq 1 ]; then echo "    listen [::]:80;"; fi
@@ -265,7 +265,7 @@ write_site() {
 
 add_to_stream_router() {
     local escaped="${domain//./\\.}"
-    local entry="        $domain 127.0.0.1:$tls_port;  # added by CATHAY's deploy/install.sh"
+    local entry="        $domain 127.0.0.1:$tls_port;  # added by Cathay's deploy/install.sh"
 
     if grep -qE "^[[:space:]]*$escaped[[:space:]]+127\\.0\\.0\\.1:$tls_port;" "$stream_conf"; then
         return
@@ -313,4 +313,4 @@ write_site https
 if [ -n "$stream_conf" ]; then add_to_stream_router; fi
 systemctl reload nginx
 
-say "CATHAY is installed for https://$domain/"
+say "Cathay is installed for https://$domain/"
