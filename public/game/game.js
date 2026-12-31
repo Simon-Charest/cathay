@@ -120,6 +120,7 @@ export class Game {
         priestsLeft: RULES.PRIESTS_PER_TEMPLE,
         mastersLeft: RULES.MASTERS_PER_TEMPLE,
         adviceLeft: RULES.ADVICE_PER_TEMPLE,
+        wasVisited: false,
       });
     }
 
@@ -315,6 +316,14 @@ export class Game {
 
   async visitTemple(temple) {
     temple.isRevealed = true;
+
+    // The original gave these points on every visit until the player asked for
+    // advice or help, so going in and out was an endless source of points.
+    if (!temple.wasVisited) {
+      temple.wasVisited = true;
+      this.score += POINTS.FIRST_TEMPLE_VISIT;
+    }
+
     this.terminal.playSounds(Sound.TEMPLE);
 
     // On the web site, the buttons already show these choices.
@@ -325,10 +334,6 @@ export class Game {
     while (true) {
       // Every choice made in a temple, even leaving, costs one day.
       this.days -= 1;
-
-      if (this.isTempleUntouched(temple)) {
-        this.score += POINTS.UNTOUCHED_TEMPLE;
-      }
 
       this.showMessage(
         `This is the ${temple.name} Temple.`,
@@ -353,14 +358,6 @@ export class Game {
         await this.askForHelp(temple);
       }
     }
-  }
-
-  isTempleUntouched(temple) {
-    return (
-      temple.priestsLeft === RULES.PRIESTS_PER_TEMPLE &&
-      temple.mastersLeft === RULES.MASTERS_PER_TEMPLE &&
-      temple.adviceLeft === RULES.ADVICE_PER_TEMPLE
-    );
   }
 
   /** Reveals an undiscovered temple, mystic or dungeon. */

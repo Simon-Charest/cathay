@@ -61,7 +61,7 @@ export const RULES = Object.freeze({
 
 export const POINTS = Object.freeze({
   VACANT_AREA: 6,
-  UNTOUCHED_TEMPLE: 300,
+  FIRST_TEMPLE_VISIT: 300,
   FIRST_DUNGEON_VISIT: 300,
   PRIEST_JOINS: 75,
   MASTER_JOINS: 125,

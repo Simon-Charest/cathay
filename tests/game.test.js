@@ -146,6 +146,16 @@ describe('temples', () => {
     assert.equal(game.score, 300);
   });
 
+  test('give points for the first visit only', async () => {
+    const { game } = createGame({ keys: ['L', 'L', 'L'] });
+    const temple = placeEast(game, createTemple());
+    await game.visitTemple(temple);
+    await game.visitTemple(temple);
+    await game.visitTemple(temple);
+
+    assert.equal(game.score, 300);
+  });
+
   test('does not list the choices when there are buttons', async () => {
     const { game, terminal } = createGame({ keys: ['L'] });
     terminal.hasButtons = true;
