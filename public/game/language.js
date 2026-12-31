@@ -5,7 +5,8 @@
  *   *stars*              surround the titles and names shown in another colour
  *   {name}               is replaced by a value
  *   {days:day|days}      is the singular or the plural, depending on a number
- *   (A)dvice             means that the A key makes this choice
+ *   (A)dvice             means that the A key makes this choice. The keys are the
+ *                        same in every language
  */
 
 import { loadDataFile } from './dataFile.js';

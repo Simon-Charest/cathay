@@ -847,7 +847,7 @@ export class Game {
   /**
    * Waits until the player makes one of these choices, and returns it.
    * A choice is a key, such as "W", or a name in data/strings.json, such as
-   * "advice", whose key depends on the language.
+   * "advice", whose key is in its label: "(A)dvice".
    */
   async waitForOneOf(choices) {
     while (true) {

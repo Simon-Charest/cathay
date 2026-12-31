@@ -327,27 +327,27 @@ test('the flag changes the language and shows the other one', () => {
   assert.equal(button['aria-label'], 'English');
   assert.equal(document.documentElement.lang, 'fr-CA');
   assert.equal(elements['days-label'].textContent, 'Jours');
-  assert.equal(elements['sound-button'].textContent, 'Son (m)arche');
+  assert.equal(elements['sound-button'].textContent, 'S(o)n marche');
 
   button.click();
   assert.equal(getLanguage(), 'en');
   assert.equal(elements['days-label'].textContent, 'Moves');
 });
 
-test('changing the language changes the buttons and their keys', async () => {
+test('changing the language changes the buttons but not their keys', async () => {
   const key = screen.waitForKey(['advice', 'help', 'leave']);
   elements['language-button'].click();
-  assert.deepEqual(getLabels(), ['C(o)nseil', '(A)ide', '(P)artir']);
+  assert.deepEqual(getLabels(), ['(A)vis', "C(h)ercher de l'aide", "S'en a(l)ler"]);
   getButtons()[2].click();
 
-  assert.equal(await key, 'P');
+  assert.equal(await key, 'L');
 });
 
-test('in French, M is for the sound and C still continues', async () => {
+test('in French, O is still for the sound and C continues', async () => {
   elements['language-button'].click();
-  pressKey('m');
-  assert.equal(elements['sound-button'].textContent, 'Son (m)uet');
-  pressKey('m');
+  pressKey('o');
+  assert.equal(elements['sound-button'].textContent, 'S(o)n muet');
+  pressKey('o');
 
   const pause = screen.pause();
   pressKey('c');

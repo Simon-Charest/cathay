@@ -95,6 +95,18 @@ for (const language of LANGUAGES) {
       }
     });
 
+    test('uses the same keys as in English', () => {
+      const english = STRINGS.en;
+
+      for (const name of Object.keys(choices)) {
+        assert.equal(findKey(choices[name]), findKey(english.choices[name]), name);
+      }
+
+      for (const name of ['soundOn', 'soundOff', 'highScoresButton']) {
+        assert.equal(findKey(screen[name]), findKey(english.screen[name]), name);
+      }
+    });
+
     test('never uses a key for two things', () => {
       const getKeys = (...names) => names.map((name) => findKey(choices[name]));
       const soundKey = findKey(screen.soundOn);
@@ -134,8 +146,6 @@ test('finds the language to use', () => {
 test('finds the key of a choice', () => {
   assert.equal(getChoiceKey('help'), 'H');
   assert.equal(getChoiceKey('W'), 'W');
-  setLanguage('fr');
-  assert.equal(getChoiceKey('help'), 'A');
 });
 
 test('finds the names in a message', () => {
@@ -148,7 +158,7 @@ test('finds the names in a message', () => {
 });
 
 test('shows the current message again in the new language', async () => {
-  const { game, terminal } = createGame({ keys: ['P'] });
+  const { game, terminal } = createGame({ keys: ['L'] });
   const temple = game.map.flat()[0];
   Object.assign(temple, { name: 'Suzhou', wasVisited: true, adviceLeft: 1 });
   const waitForKey = terminal.waitForKey.bind(terminal);
@@ -158,7 +168,7 @@ test('shows the current message again in the new language', async () => {
     assert.match(terminal.messages.at(-1), /^This is the Suzhou Temple\./);
     setLanguage('fr');
     terminal.onLanguageChange();
-    assert.match(terminal.messages.at(-1), /^Voici le temple Suzhou\.\nC\(o\)nseil/);
+    assert.match(terminal.messages.at(-1), /^Voici le temple Suzhou\.\n\(A\)vis/);
     return waitForKey(choices);
   };
 

@@ -86,11 +86,12 @@ All the texts are in `data/strings.json`, in both languages:
 
 - `*stars*` surround the titles and names shown in another colour.
 - `{name}` is replaced by a value, and `{days:day|days}` by a singular or plural.
-- `(A)dvice` means that the A key makes this choice.
+- `(A)dvice` means that the A key makes this choice. The keys must be the same in
+  every language, so choose words that contain the letter: `(A)vis`.
 
 To add a language, copy the whole `"en"` part, give it a language code such as
 `"es"`, translate it, and add its flag to `public/flags/`. `npm test` checks that
-nothing is missing, that the lines fit on a phone and that no key is used twice.
+nothing is missing, that the lines fit on a phone and that the keys are the same.
 
 The flags are public domain drawings from Wikimedia Commons.
 
