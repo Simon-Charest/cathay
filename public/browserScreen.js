@@ -193,8 +193,9 @@ export class BrowserScreen {
 
     // The flag shows the language that the button switches to.
     findElement('language-flag').src = `flags/${nextLanguage.flag}`;
-    languageButton.title = nextLanguage.languageName;
-    languageButton.setAttribute('aria-label', nextLanguage.languageName);
+    const label = `${getText('screen.translate')}: ${nextLanguage.languageName}`;
+    languageButton.title = label;
+    languageButton.setAttribute('aria-label', label);
   }
 
   // --- Keyboard and buttons -------------------------------------------------
@@ -216,6 +217,8 @@ export class BrowserScreen {
     // The keys handled first never reach the game.
     if (key === findKey(getText('screen.soundOn'))) {
       this.toggleSound();
+    } else if (key === findKey(getText('screen.translate'))) {
+      this.toggleLanguage();
     } else if (key === findKey(getText('screen.highScoresButton'))) {
       this.toggleHighScores();
     } else if (this.areHighScoresOpen) {

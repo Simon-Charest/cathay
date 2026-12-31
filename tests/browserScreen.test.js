@@ -319,12 +319,12 @@ test('the flag changes the language and shows the other one', () => {
   const button = elements['language-button'];
   const flag = elements['language-flag'];
   assert.equal(flag.src, 'flags/quebec.svg');
-  assert.equal(button['aria-label'], 'Français');
+  assert.equal(button['aria-label'], '(T)ranslate: Français');
 
   button.click();
   assert.equal(getLanguage(), 'fr');
   assert.equal(flag.src, 'flags/canada.svg');
-  assert.equal(button['aria-label'], 'English');
+  assert.equal(button['aria-label'], '(T)raduire: English');
   assert.equal(document.documentElement.lang, 'fr-CA');
   assert.equal(elements['days-label'].textContent, 'Jours');
   assert.equal(elements['sound-button'].textContent, 'S(o)n marche');
@@ -332,6 +332,18 @@ test('the flag changes the language and shows the other one', () => {
   button.click();
   assert.equal(getLanguage(), 'en');
   assert.equal(elements['days-label'].textContent, 'Moves');
+});
+
+test('T changes the language, except while typing a name', () => {
+  pressKey('t');
+  assert.equal(getLanguage(), 'fr');
+  pressKey('T');
+  assert.equal(getLanguage(), 'en');
+
+  const input = new FakeElement();
+  input.closest = (selector) => (selector === 'form' ? {} : null);
+  pressKey('t', input);
+  assert.equal(getLanguage(), 'en');
 });
 
 test('changing the language changes the buttons but not their keys', async () => {

@@ -79,7 +79,7 @@ The 20 best scores are kept. A * marks the games where the princess was rescued.
 ## Languages
 
 The game is in English and Canadian French. On the web site, the flag at the top
-right changes the language at any time. The terminal version uses the computer's
+right, or the T key, changes the language at any time. The terminal version uses the computer's
 language, or the one you choose: `npm start -- fr` or `npm start -- en`.
 
 All the texts are in `data/strings.json`, in both languages:

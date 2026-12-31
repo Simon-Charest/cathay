@@ -102,7 +102,7 @@ for (const language of LANGUAGES) {
         assert.equal(findKey(choices[name]), findKey(english.choices[name]), name);
       }
 
-      for (const name of ['soundOn', 'soundOff', 'highScoresButton']) {
+      for (const name of ['soundOn', 'soundOff', 'translate', 'highScoresButton']) {
         assert.equal(findKey(screen[name]), findKey(english.screen[name]), name);
       }
     });
@@ -110,7 +110,11 @@ for (const language of LANGUAGES) {
     test('never uses a key for two things', () => {
       const getKeys = (...names) => names.map((name) => findKey(choices[name]));
       const soundKey = findKey(screen.soundOn);
-      const alwaysActive = [soundKey, findKey(screen.highScoresButton)];
+      const alwaysActive = [
+        soundKey,
+        findKey(screen.translate),
+        findKey(screen.highScoresButton),
+      ];
 
       assert.equal(findKey(screen.soundOff), soundKey);
 
