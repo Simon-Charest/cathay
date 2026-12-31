@@ -91,9 +91,6 @@ const SPOKEN_LABELS = {
   RIGHT: 'Look east, right arrow',
 };
 
-// The title tune counts as heard once this much of it has played.
-const TUNE_HEARD_MS = 300;
-
 const findElement = (id) => document.getElementById(id);
 
 /** Plays the game in a web page: drawing, keyboard and on-screen buttons. */
@@ -104,6 +101,8 @@ export class BrowserScreen {
     this.areHighScoresOpen = false;
     this.keyQueue = new KeyQueue();
     this.soundPlayer = new SoundPlayer();
+    // True while the game plays the wind and waits for the player.
+    this.isWindBlowing = false;
     this.hasButtons = true;
 
     this.canvas = findElement('map');
@@ -126,10 +125,12 @@ export class BrowserScreen {
   // --- Sounds ---------------------------------------------------------------
 
   playSounds(...sounds) {
+    this.isWindBlowing = sounds.includes(Sound.ENDLESS_WIND);
     this.soundPlayer.play(sounds);
   }
 
   stopSounds() {
+    this.isWindBlowing = false;
     this.soundPlayer.stop();
   }
 
@@ -295,6 +296,9 @@ export class BrowserScreen {
     findElement('high-scores').hidden = false;
     error.textContent = '';
 
+    this.soundPlayer.stop();
+    this.soundPlayer.play([Sound.TITLE]);
+
     try {
       this.drawHighScores(await this.highScoreStore.load());
     } catch {
@@ -308,6 +312,12 @@ export class BrowserScreen {
     findElement('high-scores').hidden = true;
     findElement('game').hidden = false;
 
+    this.soundPlayer.stop();
+
+    if (this.isWindBlowing) {
+      this.soundPlayer.play([Sound.ENDLESS_WIND]);
+    }
+
     // Go on typing if the list was opened while entering a name.
     if (!findElement('name-form').hidden) {
       findElement('name-input').focus();
@@ -316,26 +326,11 @@ export class BrowserScreen {
 
   // --- Drawing --------------------------------------------------------------
 
-  /**
-   * Shows the title until the player continues.
-   *
-   * Browsers usually block sounds until the first click or key press. The tune
-   * then starts at that moment, and goes on during the introduction.
-   */
+  /** Shows the title until the player continues. */
   async showTitleScreen() {
     this.drawTitleScreen();
-    this.soundPlayer.unlock();
-    this.playSounds(Sound.TITLE);
-    const tuneLength = this.soundPlayer.getRemainingMilliseconds();
-
     await this.waitForKey();
-
-    const timeLeft = this.soundPlayer.getRemainingMilliseconds();
-    const wasTuneHeard = timeLeft < tuneLength - TUNE_HEARD_MS;
-
-    if (wasTuneHeard) {
-      this.stopSounds();
-    }
+    this.stopSounds();
   }
 
   drawTitleScreen() {

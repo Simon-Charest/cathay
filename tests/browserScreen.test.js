@@ -65,6 +65,7 @@ globalThis.document = {
 };
 
 const { BrowserScreen } = await import('../public/browserScreen.js');
+const { Sound } = await import('../public/game/sounds.js');
 
 let screen;
 let highScoreStore;
@@ -272,4 +273,33 @@ test('the title screen clears the previous game', () => {
   screen.drawTitleScreen();
 
   assert.equal(elements.days.textContent, '');
+});
+
+/** Notes what would be played, without playing it. */
+function recordSounds() {
+  const played = [];
+  screen.soundPlayer.play = (sounds) => played.push(...sounds);
+  screen.soundPlayer.stop = () => played.push('stop');
+  return played;
+}
+
+test('the tune plays when the high scores open, not on the title screen', () => {
+  const played = recordSounds();
+  screen.showTitleScreen();
+  assert.deepEqual(played, []);
+
+  pressKey('i');
+  assert.deepEqual(played, ['stop', Sound.TITLE]);
+
+  pressKey('i');
+  assert.deepEqual(played, ['stop', Sound.TITLE, 'stop']);
+});
+
+test('the wind comes back when the high scores close', () => {
+  const played = recordSounds();
+  screen.playSounds(Sound.CHIME, Sound.ENDLESS_WIND);
+  pressKey('i');
+  pressKey('i');
+
+  assert.equal(played.at(-1), Sound.ENDLESS_WIND);
 });

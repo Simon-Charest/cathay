@@ -75,7 +75,8 @@ function createRevealSound() {
 }
 
 export const Sound = Object.freeze({
-  // Line 260
+  // Line 260: the tune of the title screen. Browsers block sounds until the
+  // first click or key press, so the web site plays it with the high scores.
   TITLE: range(1, 15).flatMap(() => (
     range(2, 16, 2).map((volume) => ({
       length: TITLE_STEP_MS,

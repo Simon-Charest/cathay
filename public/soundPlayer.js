@@ -135,15 +135,6 @@ export class SoundPlayer {
     this.effectsEndTime = 0;
   }
 
-  /** Returns how long the effects will still play. The wind doesn't count. */
-  getRemainingMilliseconds() {
-    if (this.context === null) {
-      return 0;
-    }
-
-    return Math.max(0, this.effectsEndTime - this.context.currentTime) * 1000;
-  }
-
   stopSources(sources) {
     for (const source of sources) {
       source.stop();
