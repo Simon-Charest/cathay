@@ -241,8 +241,8 @@ export class Game {
     this.days -= 1;
     cell.isRevealed = true;
     this.showPrompt(
-      `To the ${direction.name} there is`,
-      this.describeCell(cell),
+      `To the ${direction.name}`,
+      `there is ${this.describeCell(cell)}`,
     );
     this.terminal.playSounds(Sound.LOOK, Sound.WIND);
     await this.terminal.pause(MESSAGE_PAUSE_MS);
@@ -494,10 +494,9 @@ export class Game {
     // The message includes the day already counted when the fight started.
     this.days -= extraDays;
     this.showMessage(
-      'All of the outlaws have been',
-      'killed. Good fight, but',
-      `it took ${extraDays + 1} days`,
-      'to defeat them.',
+      'All of the outlaws have been killed.',
+      'Good fight, but it took',
+      `${extraDays + 1} days to defeat them.`,
     );
     await this.terminal.pause(MESSAGE_PAUSE_MS);
 
@@ -518,6 +517,9 @@ export class Game {
       RULES.MAX_CASUALTIES_PER_FIGHT,
     );
     let casualtiesLeft = this.randomInteger(1, maxCasualties);
+
+    // Otherwise half of the last sentence would stay above the names.
+    this.showMessage();
 
     while (casualtiesLeft > 0 && this.countPriests() > 0) {
       const priest = this.killRandomHelper(this.priests);

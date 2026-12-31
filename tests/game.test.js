@@ -123,7 +123,7 @@ describe('moving and looking', () => {
     assert.ok(cell.isRevealed);
     assert.deepEqual(game.player, { row: 4, column: 5 });
     assert.equal(game.days, daysBefore - 1);
-    assert.ok(terminal.hasShown('a band of 12 outlaws'));
+    assert.ok(terminal.hasShown('To the east\nthere is a band of 12 outlaws.'));
   });
 });
 
@@ -212,7 +212,7 @@ describe('outlaws', () => {
   });
 
   test('kill some priests in an even fight', async () => {
-    const { game } = createGame({ keys: ['D'] });
+    const { game, terminal } = createGame({ keys: ['D'] });
     placeEast(game, { type: CellType.OUTLAWS, outlawCount: 12 });
     addHelpers(game, 3, 1);
     await game.takeTurn();
@@ -220,6 +220,12 @@ describe('outlaws', () => {
     assert.equal(game.countPriests(), 1);
     assert.equal(game.countMasters(), 1);
     assert.equal(game.score, 12 * 20 - 2 * 96 - 175 + 6);
+
+    const deaths = terminal.messages.filter((message) => message.includes('dies'));
+    assert.equal(deaths.length, 2);
+    assert.ok(deaths.every((message) => (
+      message.startsWith('Priest ')
+    )));
   });
 
   test('can kill every helper while the player escapes', async () => {
