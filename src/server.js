@@ -99,6 +99,7 @@ async function readHighScoreEntry(request) {
 
   const name = entry?.name;
   const score = entry?.score;
+  const hasWon = entry?.hasWon ?? false;
 
   const isNameValid =
     typeof name === 'string' &&
@@ -107,11 +108,11 @@ async function readHighScoreEntry(request) {
   const isScoreValid =
     Number.isInteger(score) && score > 0 && score <= MAX_SCORE;
 
-  if (!isNameValid || !isScoreValid) {
+  if (!isNameValid || !isScoreValid || typeof hasWon !== 'boolean') {
     throw new HttpError(400, 'Invalid high score');
   }
 
-  return { name, score };
+  return { name, score, hasWon };
 }
 
 async function handleHighScores(request, response, highScoreFile) {

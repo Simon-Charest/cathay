@@ -52,3 +52,16 @@ test('shows names in bold', () => {
 
   assert.equal(line, `THIS IS THE \x1b[1m${NAMES.temples[0]} TEMPLE\x1b[0m`);
 });
+
+test('marks the scores of won games with a star', (context) => {
+  const write = context.mock.method(process.stdout, 'write', () => true);
+  new Terminal().drawHighScores([
+    { name: 'ANN', score: 900, hasWon: true },
+    { name: 'BOB', score: 40, hasWon: false },
+  ]);
+  const output = write.mock.calls.map((call) => call.arguments[0]).join('');
+  write.mock.restore();
+
+  assert.match(output, /ANN\.+900\*/);
+  assert.match(output, /BOB\.+40(?!\*)/);
+});

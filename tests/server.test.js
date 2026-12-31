@@ -88,11 +88,13 @@ describe('web server', () => {
   }
 
   test('saves a score and sends the list back', async () => {
-    const posted = await postScore({ name: 'ANN', score: 900 });
+    const posted = await postScore({ name: 'ANN', score: 900, hasWon: true });
     const loaded = await send('/api/high-scores');
 
     assert.equal(posted.status, 200);
-    assert.deepEqual(JSON.parse(loaded.text), [{ name: 'ANN', score: 900 }]);
+    assert.deepEqual(JSON.parse(loaded.text), [
+      { name: 'ANN', score: 900, hasWon: true },
+    ]);
   });
 
   const invalidEntries = [
@@ -106,6 +108,7 @@ describe('web server', () => {
     { name: 'ANN', score: 1.5 },
     { name: 'ANN', score: '5' },
     { name: 'ANN', score: 100000 },
+    { name: 'ANN', score: 5, hasWon: 'yes' },
   ];
 
   for (const entry of invalidEntries) {

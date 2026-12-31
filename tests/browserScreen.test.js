@@ -72,7 +72,10 @@ let highScoreStore;
 beforeEach(() => {
   elements = {};
   keydownListeners = [];
-  highScoreStore = { load: async () => [{ name: 'ANN', score: 900 }] };
+  highScoreStore = { load: async () => [
+    { name: 'ANN', score: 900, hasWon: true },
+    { name: 'BOB', score: 40, hasWon: false },
+  ] };
   screen = new BrowserScreen(highScoreStore);
   document.getElementById('high-scores').hidden = true;
   document.getElementById('name-form').hidden = true;
@@ -186,7 +189,11 @@ test('I opens and closes the high scores', async () => {
   await hasEnded(Promise.resolve());
   assert.ok(areHighScoresShown());
   assert.equal(elements['high-score-list'].children.length, 5);
-  assert.equal(elements['high-score-list'].children[0].textContent, 'ANN 900');
+  assert.equal(elements['high-score-list'].children[0].textContent, 'ANN 900*');
+  assert.equal(
+    elements['high-score-list'].children[1].textContent,
+    'BOB 40\u00a0',
+  );
 
   pressKey('i');
   assert.ok(isGameShown());

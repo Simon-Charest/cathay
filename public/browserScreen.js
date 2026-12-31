@@ -365,7 +365,11 @@ export class BrowserScreen {
       const item = document.createElement('li');
       const score = document.createElement('span');
 
-      score.textContent = entry ? entry.score : '';
+      // A star marks the games where the princess was rescued. The others get a
+      // space, to keep the scores aligned.
+      score.textContent = entry
+        ? `${entry.score}${entry.hasWon ? '*' : '\u00a0'}`
+        : '';
       item.append(entry ? `${entry.name} ` : '', score);
       items.push(item);
     }

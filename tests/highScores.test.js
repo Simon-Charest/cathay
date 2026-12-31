@@ -53,13 +53,15 @@ describe('high score file', () => {
   });
 
   test('saves scores and reads them again', () => {
-    new HighScoreFile(filePath).add({ name: 'ANN', score: 900 });
-    new HighScoreFile(filePath).add({ name: '', score: 950 });
+    new HighScoreFile(filePath).add({ name: 'ANN', score: 900, hasWon: true });
+    new HighScoreFile(filePath).add({ name: '', score: 950, hasWon: true });
+    new HighScoreFile(filePath).add({ name: 'BOB', score: 40, hasWon: false });
 
-    assert.equal(fs.readFileSync(filePath, 'utf8'), '950\n900 ANN\n');
+    assert.equal(fs.readFileSync(filePath, 'utf8'), '950*\n900* ANN\n40 BOB\n');
     assert.deepEqual(new HighScoreFile(filePath).load(), [
-      { name: '', score: 950 },
-      { name: 'ANN', score: 900 },
+      { name: '', score: 950, hasWon: true },
+      { name: 'ANN', score: 900, hasWon: true },
+      { name: 'BOB', score: 40, hasWon: false },
     ]);
   });
 
@@ -68,7 +70,7 @@ describe('high score file', () => {
     fs.writeFileSync(filePath, 'nonsense\r\n\r\n42 BOB\r\n');
 
     assert.deepEqual(new HighScoreFile(filePath).load(), [
-      { name: 'BOB', score: 42 },
+      { name: 'BOB', score: 42, hasWon: false },
     ]);
   });
 });

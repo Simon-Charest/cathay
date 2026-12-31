@@ -298,9 +298,11 @@ export class Terminal {
       const entry = highScores[index];
       const name = entry ? entry.name : '';
       const score = entry ? String(entry.score) : '';
+      // A star marks the games where the princess was rescued.
+      const star = entry?.hasWon ? '*' : '';
       const dots = '.'.repeat(lineWidth - name.length - score.length);
 
-      lines.push(`     ${index + 1}. ${name}${dots}${score}`);
+      lines.push(`     ${index + 1}. ${name}${dots}${score}${star}`);
     }
 
     lines.push('', '       PRESS ANY KEY WHEN READY');

@@ -9,8 +9,13 @@ const DEFAULT_FILE_PATH = fileURLToPath(
   new URL('../data/high_score.txt', import.meta.url),
 );
 
-// One entry per line: the score, a space, then the name. Example: "9450 ANN"
-const ENTRY_PATTERN = /^(\d{1,7})(?: (.*))?$/;
+// One entry per line: the score, a star if the princess was rescued, a space,
+// then the name. Examples: "9450* ANN" and "650 BOB"
+const ENTRY_PATTERN = /^(\d{1,7})(\*?)(?: (.*))?$/;
+
+function formatEntry({ name, score, hasWon }) {
+  return `${score}${hasWon ? '*' : ''} ${name}`.trim();
+}
 
 /** Reads and writes the high score list as a text file. */
 export class HighScoreFile {
@@ -33,8 +38,9 @@ export class HighScoreFile {
 
       if (match) {
         const score = Number(match[1]);
-        const name = (match[2] ?? '').trim().slice(0, MAX_NAME_LENGTH);
-        entries.push({ name, score });
+        const name = (match[3] ?? '').trim().slice(0, MAX_NAME_LENGTH);
+        const hasWon = match[2] === '*';
+        entries.push({ name, score, hasWon });
       }
     }
 
@@ -48,7 +54,7 @@ export class HighScoreFile {
    */
   add(entry) {
     const highScores = insertHighScore(this.load(), entry);
-    const lines = highScores.map(({ name, score }) => `${score} ${name}`.trim());
+    const lines = highScores.map(formatEntry);
 
     fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
     fs.writeFileSync(this.filePath, `${lines.join('\n')}\n`, 'utf8');

@@ -80,6 +80,7 @@ export class Game {
     this.days = RULES.STARTING_DAYS;
     this.score = 0;
     this.isGameOver = false;
+    this.hasWon = false;
     this.player = null;
     this.messageLines = Array(MESSAGE_LINE_COUNT).fill('');
 
@@ -708,6 +709,7 @@ export class Game {
     this.score += this.days * POINTS.PER_DAY_LEFT;
     this.score += POINTS.PRINCESS_RESCUED;
     this.isGameOver = true;
+    this.hasWon = true;
 
     this.showMessage(
       `YOU HAVE FOUND ${NAMES.princess}`,
@@ -745,7 +747,11 @@ export class Game {
     if (isHighScore(this.highScores, this.score)) {
       const name = await this.askForName();
       this.showMessage();
-      await this.saveHighScore({ name, score: this.score });
+      await this.saveHighScore({
+        name,
+        score: this.score,
+        hasWon: this.hasWon,
+      });
     }
   }
 

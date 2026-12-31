@@ -335,7 +335,18 @@ describe('end of the game', () => {
     game.score = 500;
     await game.finishGame();
 
-    assert.deepEqual(store.entries, [{ name: 'TESTER', score: 500 }]);
+    assert.deepEqual(store.entries, [
+      { name: 'TESTER', score: 500, hasWon: false },
+    ]);
+  });
+
+  test('remembers that the princess was rescued', async () => {
+    const store = new FakeHighScoreStore();
+    const { game } = createGame({ store });
+    await game.winGame();
+    await game.finishGame();
+
+    assert.equal(store.entries[0].hasWon, true);
   });
 
   test('keeps the score in memory when it cannot be saved', async () => {
@@ -347,7 +358,9 @@ describe('end of the game', () => {
     game.score = 500;
     await game.finishGame();
 
-    assert.deepEqual(game.highScores, [{ name: 'TESTER', score: 500 }]);
+    assert.deepEqual(game.highScores, [
+      { name: 'TESTER', score: 500, hasWon: false },
+    ]);
     assert.ok(terminal.hasShown('COULD NOT BE SAVED'));
   });
 
