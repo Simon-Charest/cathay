@@ -1,0 +1,46 @@
+{
+  "dungeons": [
+    "Lou Ming",
+    "Song Jiang"
+  ],
+  "hero": "Zhu Xi",
+  "masters": [
+    "Chen Duxiu",
+    "Dai Jing",
+    "Guan Yu",
+    "Han Fei",
+    "Zhang Fei"
+  ],
+  "mystics": [
+    "Qu Yuan",
+    "Sima Xiangru",
+    "Xiao Tong",
+    "Xunzi",
+    "Zhuge Liang"
+  ],
+  "priests": [
+    "Bai Juyi",
+    "Cao Zhi",
+    "Du Fu",
+    "Han Yu",
+    "Ji Yun",
+    "Li Bai",
+    "Li Yu",
+    "Linqing",
+    "Mao Dun",
+    "Shen Fu",
+    "Su Shi",
+    "Wang Bo",
+    "Wang Wei",
+    "Xuanzang",
+    "Yuan Mei"
+  ],
+  "princess": "Xhi Khi",
+  "temples": [
+    "Chang'an",
+    "Dunhuang",
+    "Hangzhou",
+    "Suzhou",
+    "Yangtze"
+  ]
+}

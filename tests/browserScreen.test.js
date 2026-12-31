@@ -1,0 +1,257 @@
+// Tests the web page's keys and buttons with a tiny imitation of a web page.
+// No browser is opened and no sound is played.
+
+import assert from 'node:assert/strict';
+import { beforeEach, test } from 'node:test';
+
+class FakeElement {
+  constructor() {
+    this.children = [];
+    this.dataset = {};
+    this.listeners = {};
+    this.textContent = '';
+    this.hidden = false;
+    this.isFocused = false;
+    this.classList = { toggle() {} };
+  }
+
+  addEventListener(type, listener) {
+    this.listeners[type] = listener;
+  }
+
+  click() {
+    this.listeners.click();
+  }
+
+  closest() {
+    return null;
+  }
+
+  getContext() {
+    return { fillRect() {} };
+  }
+
+  replaceChildren(...children) {
+    this.children = children;
+    this.textContent = children.map((child) => child.textContent).join('');
+  }
+
+  setAttribute() {}
+
+  append(...parts) {
+    this.textContent = parts.map((part) => part.textContent ?? part).join('');
+  }
+
+  focus() {
+    this.isFocused = true;
+  }
+}
+
+let elements;
+let keydownListeners;
+
+globalThis.document = {
+  getElementById(id) {
+    elements[id] ??= new FakeElement();
+    return elements[id];
+  },
+  createElement: () => new FakeElement(),
+  addEventListener(type, listener, options) {
+    // Leave out the listener that turns the sound on.
+    if (type === 'keydown' && !options?.capture) {
+      keydownListeners.push(listener);
+    }
+  },
+};
+
+const { BrowserScreen } = await import('../public/browserScreen.js');
+
+let screen;
+let highScoreStore;
+
+beforeEach(() => {
+  elements = {};
+  keydownListeners = [];
+  highScoreStore = { load: async () => [{ name: 'ANN', score: 900 }] };
+  screen = new BrowserScreen(highScoreStore);
+  document.getElementById('high-scores').hidden = true;
+  document.getElementById('name-form').hidden = true;
+});
+
+function pressKey(key, target = new FakeElement()) {
+  const event = { key, target, preventDefault() {} };
+  keydownListeners.forEach((listener) => listener(event));
+}
+
+const getButtons = () => elements.buttons.children;
+const getLabels = () => getButtons().map((button) => button.textContent);
+
+/** Lets promises that are ready run, then tells if this one has ended. */
+async function hasEnded(promise) {
+  const pending = Symbol('pending');
+  const nextTick = new Promise((resolve) => {
+    setImmediate(resolve, pending);
+  });
+
+  return (await Promise.race([promise, nextTick])) !== pending;
+}
+
+test('shows the arrows and letters on the map', () => {
+  screen.waitForKey(['W', 'A', 'S', 'D', 'L']);
+
+  assert.deepEqual(getLabels(), ['↑ | W', '← | A', '↓ | S', '→ | D', '(L)ook']);
+});
+
+test('shows other labels in a temple', () => {
+  screen.waitForKey(['A', 'H', 'L']);
+
+  assert.deepEqual(getLabels(), ['(A)dvice', '(H)elp', '(L)eave']);
+});
+
+test('a button does the same thing as its key', async () => {
+  const key = screen.waitForKey(['A', 'H', 'L']);
+  getButtons()[1].click();
+
+  assert.equal(await key, 'H');
+});
+
+test('understands letters and arrows', async () => {
+  pressKey('w');
+  pressKey('ArrowLeft');
+
+  assert.equal(await screen.waitForKey(['W']), 'W');
+  assert.equal(await screen.waitForKey(['A']), 'LEFT');
+});
+
+test('only C continues', async () => {
+  const pause = screen.pause(1);
+
+  for (const key of ['x', 'Enter', ' ', 'ArrowUp', 'o']) {
+    pressKey(key);
+  }
+
+  assert.equal(await hasEnded(pause), false);
+  pressKey('c');
+  assert.equal(await hasEnded(pause), true);
+});
+
+test('the button continues too', async () => {
+  const pause = screen.pause(1);
+  assert.deepEqual(getLabels(), ['(C)ontinue']);
+  getButtons()[0].click();
+
+  assert.equal(await hasEnded(pause), true);
+});
+
+test('Continue never times out', async (context) => {
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  const pause = screen.pause(1000);
+  context.mock.timers.tick(24 * 60 * 60 * 1000);
+
+  assert.equal(await hasEnded(pause), false);
+});
+
+test('a C pressed too early does not skip the next message', async () => {
+  pressKey('c');
+
+  assert.equal(await hasEnded(screen.pause(1)), false);
+});
+
+test('O turns the sound off and on', () => {
+  const button = elements['sound-button'];
+  assert.equal(button.textContent, 'Sound (o)n');
+  pressKey('o');
+  assert.equal(button.textContent, 'Sound (o)ff');
+  pressKey('O');
+  assert.equal(button.textContent, 'Sound (o)n');
+});
+
+test('O is only a letter while typing a name', () => {
+  const input = new FakeElement();
+  input.closest = (selector) => (selector === 'form' ? input : null);
+  pressKey('o', input);
+
+  assert.equal(elements['sound-button'].textContent, 'Sound (o)n');
+});
+
+const areHighScoresShown = () => (
+  !elements['high-scores'].hidden && elements.game.hidden
+);
+const isGameShown = () => (
+  elements['high-scores'].hidden && !elements.game.hidden
+);
+
+test('I opens and closes the high scores', async () => {
+  pressKey('i');
+  await hasEnded(Promise.resolve());
+  assert.ok(areHighScoresShown());
+  assert.equal(elements['high-score-list'].children.length, 5);
+  assert.equal(elements['high-score-list'].children[0].textContent, 'ANN 900');
+
+  pressKey('i');
+  assert.ok(isGameShown());
+});
+
+test('the buttons open and close the high scores', () => {
+  elements['high-scores-button'].click();
+  assert.ok(areHighScoresShown());
+  elements['close-high-scores-button'].click();
+  assert.ok(isGameShown());
+});
+
+test('the game ignores keys while the high scores are open', async () => {
+  const pause = screen.pause();
+  pressKey('i');
+  pressKey('x');
+  pressKey('ArrowUp');
+  assert.ok(areHighScoresShown());
+
+  // The first C closes the list, and the second one continues the game.
+  pressKey('c');
+  assert.ok(isGameShown());
+  assert.equal(await hasEnded(pause), false);
+  pressKey('c');
+  assert.equal(await hasEnded(pause), true);
+});
+
+test('in a temple, I opens the high scores and H asks for help', async () => {
+  const key = screen.waitForKey(['A', 'H', 'L']);
+  pressKey('i');
+  assert.ok(areHighScoresShown());
+  pressKey('h');
+  assert.ok(areHighScoresShown());
+  pressKey('i');
+  assert.ok(isGameShown());
+  assert.equal(await hasEnded(key), false);
+
+  pressKey('h');
+  assert.ok(isGameShown());
+  assert.equal(await key, 'H');
+});
+
+test('closing the high scores returns to the name being typed', () => {
+  screen.readName(15);
+  elements['name-input'].isFocused = false;
+  elements['high-scores-button'].click();
+  elements['close-high-scores-button'].click();
+
+  assert.ok(elements['name-input'].isFocused);
+});
+
+test('says when the high scores cannot be loaded', async () => {
+  highScoreStore.load = async () => {
+    throw new Error('no network');
+  };
+  pressKey('i');
+  await hasEnded(Promise.resolve());
+
+  assert.match(elements['high-scores-error'].textContent, /COULD NOT BE LOADED/);
+});
+
+test('the title screen clears the previous game', () => {
+  elements.days = new FakeElement();
+  elements.days.textContent = 42;
+  screen.drawTitleScreen();
+
+  assert.equal(elements.days.textContent, '');
+});

@@ -1,0 +1,47 @@
+// The original TI-99/4A graphics, copied from the CALL CHAR statements of the
+// listing (lines 150, 200 and 330-370).
+//
+// Each picture is a list of 8-pixel-wide columns. A column holds two
+// hexadecimal digits (one byte) per pixel row, from top to bottom.
+
+// --- The TI-99/4A colours used by the game ----------------------------------
+
+export const Palette = Object.freeze({
+  BLACK: '#000000',
+  LIGHT_GREEN: '#5edc78',
+  DARK_BLUE: '#5455ed',
+  DARK_RED: '#d4524d',
+  LIGHT_YELLOW: '#e6ce80',
+  GRAY: '#cccccc',
+  WHITE: '#ffffff',
+});
+
+// --- Map squares, 16 x 16 pixels --------------------------------------------
+
+export const UNKNOWN_TILE = ['007F7E7E707C7A667E787B787B787F00', '00FEFEFE1E7EBEDEEE3EBE3EBE3EFE00'];
+export const EMPTY_TILE = ['00094A828090150D062220A068303212', '04000214148808092120048852515104'];
+export const OUTLAWS_TILE = ['0000402010080402010244383878E4C0', '000004081020408000804438383C4E06'];
+export const TEMPLE_TILE = ['000101020589722F2424243F40FF0000', '00808040A0914EF4242424FC02FF0000'];
+export const MYSTIC_TILE = ['3078FCFC79330F0F0F0F0F0DC9C30000', '00C0C2C2E6F6FAF2F2F2F25242620000'];
+export const DUNGEON_TILE = ['000000048E9BF56A2A3F2A2AFF000000', '00000040E2B25EACA8F8A8A8FE000000'];
+export const GRAVE_TILE = ['006D400141470741410141470F5F7F00', '00B6028082E2E082828082E2F0FAFE00'];
+
+// --- Sprites, drawn over the map squares ------------------------------------
+
+export const PLAYER_SPRITE = ['10101038FE3810101000000000000000', '00000000000000000000000000000000'];
+export const TEMPLE_SPRITE = ['0000000102060D101B1B1B003F000000', '000000804060B008D8D8D800FC000000'];
+export const MYSTIC_SPRITE = ['00307878300000000000000000000000', '05020500000000000000000000000000'];
+export const DUNGEON_SPRITE = ['0000000000040A151500151500000000', '000000000040A0505000505000000000'];
+
+// --- Decorations beside the map ---------------------------------------------
+
+export const LEFT_ORNAMENT = ['E0381C0E1F07C327216061637F3E1C01', '40B86F3E30BB9ADFFCFCFCFCE6856820'];
+export const RIGHT_ORNAMENT = ['021DF67C0CDD59FB3F3F3F3F67A11304', '071C3870F8E0C3E4840686C6EE7C3880'];
+
+// --- The Great Wall, 8 x 8 pixels -------------------------------------------
+
+export const WALL_CORNER = ['FFFFFFFFFFFFFFFF'];
+export const WALL_TOP = ['9999FFFFFFFFFFFF'];
+export const WALL_RIGHT = ['FFFCFCFFFFFCFCFF'];
+export const WALL_BOTTOM = ['FFFFFFFFFFFF9999'];
+export const WALL_LEFT = ['FF3F3FFFFF3F3FFF'];

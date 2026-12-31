@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { PassThrough } from 'node:stream';
+import { test } from 'node:test';
+
+import { NAMES } from '../public/game/names.js';
+import { Terminal } from '../src/terminal.js';
+
+function openTerminal() {
+  const input = new PassThrough();
+  const output = new PassThrough();
+  input.setRawMode = () => {};
+  output.resume();
+
+  const terminal = new Terminal(input, output);
+  terminal.open();
+  return { terminal, input };
+}
+
+const keys = [
+  ['w', 'W'],
+  ['\x1b[A', 'UP'],
+  ['\x1b[B', 'DOWN'],
+  ['\x1b[C', 'RIGHT'],
+  ['\x1b[D', 'LEFT'],
+  ['\r', 'ENTER'],
+  ['\x7f', 'BACKSPACE'],
+];
+
+for (const [bytes, name] of keys) {
+  test(`understands the ${name} key`, async () => {
+    const { terminal, input } = openTerminal();
+    input.write(bytes);
+
+    assert.equal(await terminal.waitForKey(), name);
+    terminal.close();
+  });
+}
+
+test('reads a name made of letters only', async () => {
+  const { terminal, input } = openTerminal();
+  const name = terminal.readName(4, () => {});
+  input.write('b1o');
+  input.write('\x1b[A');
+  input.write('x\x7fbbyy\r');
+
+  assert.equal(await name, 'BOBB');
+  terminal.close();
+});
+
+test('shows names in bold', () => {
+  const line = new Terminal().highlightNames(`THIS IS THE ${NAMES.temples[0]} TEMPLE`);
+
+  assert.equal(line, `THIS IS THE \x1b[1m${NAMES.temples[0]} TEMPLE\x1b[0m`);
+});

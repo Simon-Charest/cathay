@@ -1,0 +1,2 @@
+# The installer runs on Linux, which needs Linux line endings.
+*.sh text eol=lf
