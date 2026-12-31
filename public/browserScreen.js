@@ -101,7 +101,6 @@ export class BrowserScreen {
     this.soundPlayer = new SoundPlayer();
     // True while the game plays the wind and waits for the player.
     this.isWindBlowing = false;
-    this.hasButtons = true;
 
     this.canvas = findElement('map');
     this.context = this.canvas.getContext('2d');
@@ -257,10 +256,7 @@ export class BrowserScreen {
     return key;
   }
 
-  /**
-   * Leaves a message on screen until the player continues.
-   * The game suggests a length of time, but it is only used in the terminal.
-   */
+  /** Leaves a message on screen until the player continues. */
   async pause() {
     // Ignore keys typed before the message appeared.
     this.keyQueue.clear();
@@ -392,6 +388,8 @@ export class BrowserScreen {
   async showTitleScreen() {
     this.drawTitleScreen();
     this.isTitleShown = true;
+    // A second click on the last Continue must not skip the title.
+    this.keyQueue.clear();
     await this.waitForKey();
     this.isTitleShown = false;
     this.stopSounds();

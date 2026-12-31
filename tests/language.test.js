@@ -74,8 +74,6 @@ for (const language of LANGUAGES) {
         hero: NAMES.hero,
         princess: NAMES.princess,
         direction: findLongest(Object.values(texts.directions)),
-        yes: choices.yes,
-        no: choices.no,
         count: 20,
         days: 128,
         column: 13,
@@ -162,17 +160,17 @@ test('finds the names in a message', () => {
 });
 
 test('shows the current message again in the new language', async () => {
-  const { game, terminal } = createGame({ keys: ['L'] });
+  const { game, screen } = createGame({ keys: ['L'] });
   const temple = game.map.flat()[0];
   Object.assign(temple, { name: 'Suzhou', wasVisited: true, adviceLeft: 1 });
-  const waitForKey = terminal.waitForKey.bind(terminal);
+  const waitForKey = screen.waitForKey.bind(screen);
 
   // The player changes the language while the temple waits for an answer.
-  terminal.waitForKey = async (choices) => {
-    assert.match(terminal.messages.at(-1), /^This is the Suzhou Temple\./);
+  screen.waitForKey = async (choices) => {
+    assert.match(screen.messages.at(-1), /^This is the Suzhou Temple\./);
     setLanguage('fr');
-    terminal.onLanguageChange();
-    assert.match(terminal.messages.at(-1), /^Voici le temple Suzhou\.\n\(A\)vis/);
+    screen.onLanguageChange();
+    assert.match(screen.messages.at(-1), /^Voici le temple Suzhou\.$/);
     return waitForKey(choices);
   };
 

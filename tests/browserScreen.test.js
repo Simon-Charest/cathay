@@ -414,3 +414,10 @@ test('keeps accents in a name', async () => {
 
   assert.equal(await name, 'Félix');
 });
+
+test('a key pressed too early does not skip the title screen', async () => {
+  screen.drawTitleScreen = () => {};
+  pressKey('c');
+
+  assert.equal(await hasEnded(screen.showTitleScreen()), false);
+});

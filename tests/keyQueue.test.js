@@ -20,23 +20,11 @@ test('waits for a key that is not pressed yet', async () => {
   assert.equal(await key, 'A');
 });
 
-test('a pause ends by itself', async () => {
-  await new KeyQueue().pause(1);
-});
-
-test('a pause ignores earlier keys, and a new key ends it', async (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+test('forgets the keys pressed before clear', async () => {
   const queue = new KeyQueue();
-  let isOver = false;
-
   queue.press('A');
-  const pause = queue.pause(1000).then(() => {
-    isOver = true;
-  });
-  await Promise.resolve();
-  assert.equal(isOver, false);
-
+  queue.clear();
   queue.press('B');
-  await pause;
-  assert.equal(isOver, true);
+
+  assert.equal(await queue.waitForKey(), 'B');
 });

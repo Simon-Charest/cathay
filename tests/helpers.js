@@ -2,11 +2,10 @@ import { CellType, HelperStatus } from '../public/game/constants.js';
 import { Game } from '../public/game/game.js';
 
 /** Replaces the screen, the keyboard and the sounds. Never waits. */
-export class FakeTerminal {
+export class FakeScreen {
   constructor(keys = []) {
     this.keys = [...keys];
     this.name = 'TESTER';
-    this.hasButtons = false;
     this.messages = [];
     this.allowedKeys = [];
     this.titleScreenCount = 0;
@@ -43,8 +42,6 @@ export class FakeTerminal {
     this.pauseCount += 1;
   }
 
-  drawHighScores() {}
-
   playSounds() {}
 
   stopSounds() {}
@@ -71,12 +68,12 @@ export class FakeHighScoreStore {
  * The game always draws the same "random" number.
  */
 export function createGame({ keys = [], random = 0.5, store } = {}) {
-  const terminal = new FakeTerminal(keys);
+  const screen = new FakeScreen(keys);
   const highScoreStore = store ?? new FakeHighScoreStore();
-  const game = new Game(terminal, highScoreStore, () => random);
+  const game = new Game(screen, highScoreStore, () => random);
 
   game.movePlayerTo({ row: 4, column: 5 });
-  return { game, terminal };
+  return { game, screen };
 }
 
 /** Puts something on the square east of the player, and returns the square. */

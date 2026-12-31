@@ -19,7 +19,6 @@
     "messages": {
       "title": ["Merlin Programs", "presents"],
       "introduction": ["*Honourable {hero}*,", "You have 128 days", "to rescue *Princess {princess}*", "from the outlaws."],
-      "keys": ["Keys active", "WASD to move, arrows to look", "{yes}  {no}"],
       "yourMove": ["Your move:"],
       "timeRanOut": ["Sorry, time ran out.", "*{princess}* has been killed."],
       "notEnoughHelpers": ["There are not enough helpers", "left to open the dungeon.", "*{princess}* is doomed to", "a horrible death."],
@@ -54,9 +53,7 @@
       "wrongDungeon": ["Wrong dungeon! *{princess}* is not", "here. You lose {days} days."],
       "princessFound": ["You have found *{princess}*", "and helped her to get free.", "You win with {days} {days:day|days} left!"],
       "enterName": ["Please enter your name:"],
-      "scoreNotSaved": ["Your high score", "could not be saved."],
-      "endMenu": ["Press 1 for the high score list", "Press 2 to play", "Press 3 to quit"],
-      "playAgain": ["Your wish is my command."]
+      "scoreNotSaved": ["Your high score", "could not be saved."]
     },
     "screen": {
       "days": "Moves",
@@ -82,12 +79,6 @@
       "LEFT": "Look west, left arrow",
       "DOWN": "Look south, down arrow",
       "RIGHT": "Look east, right arrow"
-    },
-    "terminal": {
-      "by": "by",
-      "titleHelp": "Press any key to continue, Ctrl+C to quit",
-      "anyKey": "Press any key when ready",
-      "notInteractive": "Cathay must be run in an interactive terminal."
     }
   },
   "fr": {
@@ -110,7 +101,6 @@
     "messages": {
       "title": ["Merlin Programs", "présente"],
       "introduction": ["*Honorable {hero}*,", "vous avez 128 jours", "pour délivrer la *princesse {princess}*", "des mains des hors-la-loi."],
-      "keys": ["Touches", "WASD pour aller, flèches pour voir", "{yes}  {no}"],
       "yourMove": ["À vous de jouer :"],
       "timeRanOut": ["Désolé, le temps est écoulé.", "*{princess}* a été tuée."],
       "notEnoughHelpers": ["Il ne reste plus assez d'alliés", "pour ouvrir le donjon.", "*{princess}* est condamnée à", "une mort horrible."],
@@ -145,9 +135,7 @@
       "wrongDungeon": ["Mauvais donjon! *{princess}* n'est pas", "ici. Vous perdez {days} jours."],
       "princessFound": ["Vous avez trouvé *{princess}*", "et l'avez aidée à s'évader.", "Victoire! Il restait {days} {days:jour|jours}."],
       "enterName": ["Veuillez entrer votre nom :"],
-      "scoreNotSaved": ["Votre pointage", "n'a pas pu être enregistré."],
-      "endMenu": ["1 : voir les meilleurs pointages", "2 : jouer", "3 : quitter"],
-      "playAgain": ["Vos désirs sont des ordres."]
+      "scoreNotSaved": ["Votre pointage", "n'a pas pu être enregistré."]
     },
     "screen": {
       "days": "Jours",
@@ -173,12 +161,6 @@
       "LEFT": "Voir à l'ouest, flèche vers la gauche",
       "DOWN": "Voir au sud, flèche vers le bas",
       "RIGHT": "Voir à l'est, flèche vers la droite"
-    },
-    "terminal": {
-      "by": "par",
-      "titleHelp": "Appuyez sur une touche pour continuer, Ctrl+C pour quitter",
-      "anyKey": "Appuyez sur une touche pour continuer",
-      "notInteractive": "Cathay doit être lancé dans un terminal interactif."
     }
   }
 }

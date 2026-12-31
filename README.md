@@ -62,15 +62,14 @@ The 20 best scores are kept. A * marks the games where the princess was rescued.
 
 | Command | What it does |
 | --- | --- |
-| `npm start` | Plays in the terminal |
-| `npm run web` | Starts the web version at http://127.0.0.1:3000 |
+| `npm start` | Starts the game at http://127.0.0.1:3000 |
 | `npm test` | Runs the unit tests, without a browser or sound (Node.js 20 or later) |
 
 ## Folders
 
 - `public/`: the web site
-- `public/game/`: the game rules, shared by the web and terminal versions
-- `src/`: the terminal version and the web server
+- `public/game/`: the game rules, texts and sounds
+- `src/`: the web server
 - `deploy/`: the installer that runs on the web server
 - `tests/`: the unit tests
 - `data/`: `names.json`, `strings.json`, and `high_score.txt` once a score is saved. The original
@@ -79,8 +78,8 @@ The 20 best scores are kept. A * marks the games where the princess was rescued.
 ## Languages
 
 The game is in English and Canadian French. On the web site, the flag at the top
-right, or the T key, changes the language at any time. The terminal version uses the computer's
-language, or the one you choose: `npm start -- fr` or `npm start -- en`.
+right, or the T key, changes the language at any time.
+The site remembers the choice. The first time, it uses the browser's language.
 
 All the texts are in `data/strings.json`, in both languages:
 

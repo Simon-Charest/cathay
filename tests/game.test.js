@@ -47,21 +47,16 @@ describe('new game', () => {
     assert.ok(helpers.every(({ status }) => status === HelperStatus.AVAILABLE));
   });
 
-  test('shows the keys only when there are no buttons', async () => {
-    const { game, terminal } = createGame();
+  test('explains the goal', async () => {
+    const { game, screen } = createGame();
     await game.showIntroduction();
-    assert.ok(terminal.hasShown('Keys active'));
 
-    const other = createGame();
-    other.terminal.hasButtons = true;
-    await other.game.showIntroduction();
-    assert.ok(other.terminal.hasShown([
+    assert.ok(screen.hasShown([
       `Honourable ${NAMES.hero},`,
       'You have 128 days',
       `to rescue Princess ${NAMES.princess}`,
       'from the outlaws.',
     ].join('\n')));
-    assert.ok(!other.terminal.hasShown('Keys active'));
   });
 });
 
@@ -104,26 +99,26 @@ describe('moving and looking', () => {
   });
 
   test('the Great Wall stops the player for free', async () => {
-    const { game, terminal } = createGame({ keys: ['W'] });
+    const { game, screen } = createGame({ keys: ['W'] });
     game.movePlayerTo({ row: 0, column: 0 });
     const daysBefore = game.days;
     await game.takeTurn();
 
     assert.deepEqual(game.player, { row: 0, column: 0 });
     assert.equal(game.days, daysBefore);
-    assert.ok(terminal.hasShown('the Great Wall'));
+    assert.ok(screen.hasShown('the Great Wall'));
   });
 
   test('looking gives the name of a temple', async () => {
-    const { game, terminal } = createGame({ keys: ['RIGHT'] });
+    const { game, screen } = createGame({ keys: ['RIGHT'] });
     placeEast(game, createTemple());
     await game.takeTurn();
 
-    assert.ok(terminal.hasShown('To the east\nthere is the Yangtze Temple.'));
+    assert.ok(screen.hasShown('To the east\nthere is the Yangtze Temple.'));
   });
 
   test('looking says what is there', async () => {
-    const { game, terminal } = createGame({ keys: ['RIGHT'] });
+    const { game, screen } = createGame({ keys: ['RIGHT'] });
     const cell = placeEast(game, { type: CellType.OUTLAWS, outlawCount: 12 });
     const daysBefore = game.days;
     await game.takeTurn();
@@ -131,17 +126,16 @@ describe('moving and looking', () => {
     assert.ok(cell.isRevealed);
     assert.deepEqual(game.player, { row: 4, column: 5 });
     assert.equal(game.days, daysBefore - 1);
-    assert.ok(terminal.hasShown('To the east\nthere is a band of 12 outlaws.'));
+    assert.ok(screen.hasShown('To the east\nthere is a band of 12 outlaws.'));
   });
 });
 
 describe('temples', () => {
   test('offers advice, help, then leave', async () => {
-    const { game, terminal } = createGame({ keys: ['L'] });
+    const { game, screen } = createGame({ keys: ['L'] });
     await game.visitTemple(placeEast(game, createTemple()));
 
-    assert.deepEqual(terminal.allowedKeys, [['advice', 'help', 'leave']]);
-    assert.ok(terminal.hasShown('(A)dvice\n(H)elp\n(L)eave'));
+    assert.deepEqual(screen.allowedKeys, [['advice', 'help', 'leave']]);
     assert.equal(game.days, 128);
     assert.equal(game.score, 300);
   });
@@ -156,15 +150,6 @@ describe('temples', () => {
     assert.equal(game.score, 300);
   });
 
-  test('does not list the choices when there are buttons', async () => {
-    const { game, terminal } = createGame({ keys: ['L'] });
-    terminal.hasButtons = true;
-    await game.visitTemple(placeEast(game, createTemple()));
-
-    assert.ok(terminal.hasShown('This is the Yangtze Temple'));
-    assert.ok(!terminal.hasShown('(A)dvice'));
-  });
-
   test('the left arrow does not ask for advice', async () => {
     const { game } = createGame({ keys: ['LEFT', 'L'] });
     const temple = placeEast(game, createTemple());
@@ -174,45 +159,45 @@ describe('temples', () => {
   });
 
   test('gives three priests and one master, then nobody', async () => {
-    const { game, terminal } = createGame({ keys: ['H', 'H', 'H', 'H', 'H', 'L'] });
+    const { game, screen } = createGame({ keys: ['H', 'H', 'H', 'H', 'H', 'L'] });
     await game.visitTemple(placeEast(game, createTemple()));
 
     assert.equal(game.countPriests(), 3);
     assert.equal(game.countMasters(), 1);
     assert.equal(game.score, 300 + 3 * 75 + 125);
-    assert.ok(terminal.hasShown('Sorry, no priests or masters'));
+    assert.ok(screen.hasShown('Sorry, no priests or masters'));
   });
 
   test('advice reveals a hidden place, once', async () => {
-    const { game, terminal } = createGame({ keys: ['A', 'A', 'L'] });
+    const { game, screen } = createGame({ keys: ['A', 'A', 'L'] });
     const temple = placeEast(game, createTemple());
     const mystic = game.map[0][0];
     Object.assign(mystic, { type: CellType.MYSTIC, name: 'Sima Xiangru' });
     await game.visitTemple(temple);
 
     assert.ok(mystic.isRevealed);
-    assert.ok(terminal.hasShown('at map reference (1, 1).'));
-    assert.ok(terminal.hasShown('inner self for direction'));
+    assert.ok(screen.hasShown('at map reference (1, 1).'));
+    assert.ok(screen.hasShown('inner self for direction'));
   });
 
   test('advice does not freeze when everything is known', async () => {
-    const { game, terminal } = createGame({ keys: ['A', 'L'] });
+    const { game, screen } = createGame({ keys: ['A', 'L'] });
     await game.visitTemple(placeEast(game, createTemple()));
 
-    assert.ok(terminal.hasShown('inner self for direction'));
+    assert.ok(screen.hasShown('inner self for direction'));
   });
 });
 
 describe('outlaws', () => {
   test('kill a player without enough helpers', async () => {
-    const { game, terminal } = createGame({ keys: ['D'] });
+    const { game, screen } = createGame({ keys: ['D'] });
     const cell = placeEast(game, { type: CellType.OUTLAWS, outlawCount: 5 });
     addHelpers(game, 1, 0);
     await game.takeTurn();
 
     assert.ok(game.isGameOver);
     assert.equal(cell.type, CellType.GRAVE);
-    assert.ok(terminal.hasShown('You have been killed'));
+    assert.ok(screen.hasShown('You have been killed'));
   });
 
   test('are beaten without losses by many helpers', async () => {
@@ -230,7 +215,7 @@ describe('outlaws', () => {
   });
 
   test('kill some priests in an even fight', async () => {
-    const { game, terminal } = createGame({ keys: ['D'] });
+    const { game, screen } = createGame({ keys: ['D'] });
     placeEast(game, { type: CellType.OUTLAWS, outlawCount: 12 });
     addHelpers(game, 3, 1);
     await game.takeTurn();
@@ -239,7 +224,7 @@ describe('outlaws', () => {
     assert.equal(game.countMasters(), 1);
     assert.equal(game.score, 12 * 20 - 2 * 96 - 175 + 6);
 
-    const deaths = terminal.messages.filter((message) => message.includes('dies'));
+    const deaths = screen.messages.filter((message) => message.includes('dies'));
     assert.equal(deaths.length, 2);
     assert.ok(deaths.every((message) => (
       /^All .+\nGood .+\n\d days to defeat them\.\nPriest .+ dies .+\.$/.test(message)
@@ -283,12 +268,12 @@ describe('mystics', () => {
   });
 
   test('may kill the player', async () => {
-    const { game, terminal } = createGame({ keys: ['D'], random: 0.5 });
+    const { game, screen } = createGame({ keys: ['D'], random: 0.5 });
     placeEast(game, mystic);
     await game.takeTurn();
 
     assert.ok(game.isGameOver);
-    assert.ok(terminal.hasShown('The Mystic has made you\nkill yourself'));
+    assert.ok(screen.hasShown('The Mystic has made you\nkill yourself'));
   });
 });
 
@@ -301,24 +286,24 @@ describe('dungeons', () => {
   });
 
   test('stay closed without enough helpers', async () => {
-    const { game, terminal } = createGame({ keys: ['D'] });
+    const { game, screen } = createGame({ keys: ['D'] });
     placeEast(game, createDungeon(true));
     addHelpers(game, 4, 2);
     await game.takeTurn();
 
     assert.equal(game.isGameOver, false);
-    assert.ok(terminal.hasShown("You don't have enough priests"));
+    assert.ok(screen.hasShown("You don't have enough priests"));
   });
 
   test('opening the right one wins the game', async () => {
-    const { game, terminal } = createGame({ keys: ['D', 'Y'] });
+    const { game, screen } = createGame({ keys: ['D', 'Y'] });
     placeEast(game, createDungeon(true));
     addHelpers(game, 5, 2);
     await game.takeTurn();
 
     assert.ok(game.isGameOver);
     assert.equal(game.score, 300 + 128 * 70 + 1000);
-    assert.ok(terminal.hasShown([
+    assert.ok(screen.hasShown([
       `You have found ${NAMES.princess}`,
       'and helped her to get free.',
       'You win with 128 days left!',
@@ -326,11 +311,11 @@ describe('dungeons', () => {
   });
 
   test('says "1 day" and not "1 days"', async () => {
-    const { game, terminal } = createGame();
+    const { game, screen } = createGame();
     game.days = 1;
     await game.winGame();
 
-    assert.ok(terminal.hasShown('You win with 1 day left!'));
+    assert.ok(screen.hasShown('You win with 1 day left!'));
   });
 
   test('opening the wrong one costs days', async () => {
@@ -356,23 +341,23 @@ describe('dungeons', () => {
 
 describe('end of the game', () => {
   test('comes when time runs out', async () => {
-    const { game, terminal } = createGame();
+    const { game, screen } = createGame();
     game.days = 0;
     await game.takeTurn();
 
     assert.ok(game.isGameOver);
-    assert.ok(terminal.hasShown('Sorry, time ran out'));
+    assert.ok(screen.hasShown('Sorry, time ran out'));
   });
 
   test('comes when too few helpers are still alive', async () => {
-    const { game, terminal } = createGame();
+    const { game, screen } = createGame();
     game.masters.slice(0, 4).forEach((master) => {
       master.status = HelperStatus.DEAD;
     });
     await game.takeTurn();
 
     assert.ok(game.isGameOver);
-    assert.ok(terminal.hasShown('There are not enough helpers'));
+    assert.ok(screen.hasShown('There are not enough helpers'));
   });
 
   test('saves a high score', async () => {
@@ -400,50 +385,56 @@ describe('end of the game', () => {
     store.add = async () => {
       throw new Error('disk full');
     };
-    const { game, terminal } = createGame({ store });
+    const { game, screen } = createGame({ store });
     game.score = 500;
     await game.finishGame();
 
     assert.deepEqual(game.highScores, [
       { name: 'TESTER', score: 500, hasWon: false },
     ]);
-    assert.ok(terminal.hasShown('could not be saved'));
+    assert.ok(screen.hasShown('could not be saved'));
   });
 
-  test('the menu can play again or quit', async () => {
-    const { game } = createGame({ keys: ['1', 'X', '2', '3'] });
-
-    assert.equal(await game.showEndMenu(), true);
-    assert.equal(await game.showEndMenu(), false);
-  });
-
-  test('with buttons, Continue leads back to the title screen', async () => {
-    const { game, terminal } = createGame();
-    terminal.hasButtons = true;
-
-    assert.equal(await game.showEndMenu(), true);
-    assert.equal(terminal.pauseCount, 1);
-    assert.equal(terminal.titleScreenCount, 1);
-    assert.ok(!terminal.hasShown('Press'));
-  });
-
-  test('with buttons, entering a name leads straight to the title screen', async () => {
-    const { game, terminal } = createGame();
-    terminal.hasButtons = true;
+  test('leaves the map on screen when there is no name to enter', async () => {
+    const best = { name: 'ANN', score: 99999, hasWon: true };
+    const store = new FakeHighScoreStore(Array(20).fill(best));
+    const { game, screen } = createGame({ store });
     game.score = 500;
     await game.finishGame();
 
-    assert.equal(await game.showEndMenu(), true);
-    assert.equal(terminal.pauseCount, 0);
-    assert.equal(terminal.titleScreenCount, 1);
+    assert.equal(screen.pauseCount, 1);
+    assert.equal(store.entries.length, 20);
+  });
+
+  test('entering a name leaves nothing more to continue', async () => {
+    const { game, screen } = createGame();
+    game.score = 500;
+    await game.finishGame();
+
+    assert.equal(screen.pauseCount, 0);
+  });
+
+  test('every game starts from the title screen', async () => {
+    const { game, screen } = createGame();
+    let gameCount = 0;
+    game.playOneGame = async () => {
+      gameCount += 1;
+      assert.equal(screen.titleScreenCount, gameCount);
+
+      if (gameCount === 2) {
+        throw new Error('stop');
+      }
+    };
+
+    await assert.rejects(game.run(), /stop/);
   });
 
   test('the name question disappears once answered', async () => {
-    const { game, terminal } = createGame();
+    const { game, screen } = createGame();
     game.score = 500;
     await game.finishGame();
 
-    assert.ok(terminal.hasShown('Please enter your name'));
-    assert.equal(terminal.messages.at(-1), '');
+    assert.ok(screen.hasShown('Please enter your name'));
+    assert.equal(screen.messages.at(-1), '');
   });
 });

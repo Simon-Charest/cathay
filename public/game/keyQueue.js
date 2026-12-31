@@ -31,22 +31,4 @@ export class KeyQueue {
       this.keyListener = resolve;
     });
   }
-
-  /** Waits for some time, or until a key is pressed. */
-  pause(milliseconds) {
-    // Ignore keys typed before the pause started.
-    this.clear();
-
-    return new Promise((resolve) => {
-      const timer = setTimeout(() => {
-        this.keyListener = null;
-        resolve();
-      }, milliseconds);
-
-      this.keyListener = () => {
-        clearTimeout(timer);
-        resolve();
-      };
-    });
-  }
 }

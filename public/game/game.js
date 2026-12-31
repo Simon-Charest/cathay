@@ -15,10 +15,6 @@ import { createLines, getChoiceKey, getText } from './language.js';
 import { NAMES } from './names.js';
 import { Sound, createFightSound } from './sounds.js';
 
-const SHORT_PAUSE_MS = 1200;
-const MESSAGE_PAUSE_MS = 2500;
-const LONG_PAUSE_MS = 6000;
-
 const MESSAGE_LINE_COUNT = 4;
 
 const TEMPLE_CHOICES = ['advice', 'help', 'leave'];
@@ -34,13 +30,13 @@ const LOOK_MESSAGES = {
 
 export class Game {
   /**
-   * @param {object} terminal draws the screen and reads the player's keys
-   *   (Terminal in a console, BrowserScreen on the web site)
+   * @param {object} screen draws the game, plays the sounds and reads the
+   *   player's keys
    * @param {object} highScoreStore loads and saves the high scores
    * @param {() => number} random returns a number from 0 up to, not including, 1
    */
-  constructor(terminal, highScoreStore, random = Math.random) {
-    this.terminal = terminal;
+  constructor(screen, highScoreStore, random = Math.random) {
+    this.screen = screen;
     this.highScoreStore = highScoreStore;
     this.random = random;
 
@@ -50,7 +46,7 @@ export class Game {
     this.resetGame();
 
     // Shows the current message again when the player changes the language.
-    terminal.onLanguageChange = () => this.draw();
+    screen.onLanguageChange = () => this.draw();
   }
 
   // ==========================================================================
@@ -58,13 +54,9 @@ export class Game {
   // ==========================================================================
 
   async run() {
-    await this.terminal.showTitleScreen();
-
-    let wantsToPlay = true;
-
-    while (wantsToPlay) {
+    while (true) {
+      await this.screen.showTitleScreen();
       await this.playOneGame();
-      wantsToPlay = await this.showEndMenu();
     }
   }
 
@@ -96,7 +88,6 @@ export class Game {
     this.score = 0;
     this.isGameOver = false;
     this.hasWon = false;
-    this.hasEnteredName = false;
     this.player = null;
     this.messageLines = Array(MESSAGE_LINE_COUNT).fill('');
 
@@ -172,24 +163,12 @@ export class Game {
   }
 
   async showIntroduction() {
-    this.terminal.playSounds(Sound.INTRODUCTION);
+    this.screen.playSounds(Sound.INTRODUCTION);
     this.showMessage(...createLines('introduction', {
       hero: NAMES.hero,
       princess: NAMES.princess,
     }));
-    await this.terminal.pause(LONG_PAUSE_MS);
-
-    // On the web site, the buttons already show the keys.
-    if (this.terminal.hasButtons) {
-      return;
-    }
-
-    this.terminal.playSounds(Sound.INTRODUCTION);
-    this.showMessage('', ...createLines('keys', {
-      yes: () => getText('choices.yes'),
-      no: () => getText('choices.no'),
-    }));
-    await this.terminal.pause(LONG_PAUSE_MS);
+    await this.screen.pause();
   }
 
   // ==========================================================================
@@ -205,13 +184,13 @@ export class Game {
 
     if (!this.canStillOpenDungeon()) {
       this.showMessage(...createLines('notEnoughHelpers', { princess: NAMES.princess }));
-      await this.terminal.pause(MESSAGE_PAUSE_MS);
+      await this.screen.pause();
       this.isGameOver = true;
       return;
     }
 
     this.showPrompt('', ...createLines('yourMove'));
-    this.terminal.playSounds(Sound.CHIME, Sound.ENDLESS_WIND);
+    this.screen.playSounds(Sound.CHIME, Sound.ENDLESS_WIND);
     const key = await this.waitForOneOf([
       ...Object.keys(MOVE_KEYS),
       ...Object.keys(LOOK_KEYS),
@@ -252,8 +231,8 @@ export class Game {
       name: cell.name,
       count: cell.outlawCount,
     }));
-    this.terminal.playSounds(Sound.LOOK, Sound.WIND);
-    await this.terminal.pause(MESSAGE_PAUSE_MS);
+    this.screen.playSounds(Sound.LOOK, Sound.WIND);
+    await this.screen.pause();
   }
 
 
@@ -268,7 +247,7 @@ export class Game {
 
     this.days -= 1;
     this.movePlayerTo(cell);
-    this.terminal.playSounds(Sound.FOOTSTEPS);
+    this.screen.playSounds(Sound.FOOTSTEPS);
 
     switch (cell.type) {
       case CellType.OUTLAWS:
@@ -290,7 +269,7 @@ export class Game {
 
   async showGreatWallMessage() {
     this.showPrompt(...createLines('greatWall'));
-    await this.terminal.pause(MESSAGE_PAUSE_MS);
+    await this.screen.pause();
   }
 
   /** Line 580. */
@@ -314,31 +293,24 @@ export class Game {
       this.score += POINTS.FIRST_TEMPLE_VISIT;
     }
 
-    this.terminal.playSounds(Sound.TEMPLE);
+    this.screen.playSounds(Sound.TEMPLE);
 
-    // On the web site, the buttons already show these choices.
-    const menuLines = this.terminal.hasButtons
-      ? []
-      : TEMPLE_CHOICES.map((choice) => () => getText(`choices.${choice}`));
     const nameLines = createLines('temple', { name: temple.name });
 
     while (true) {
       // Every choice made in a temple, even leaving, costs one day.
       this.days -= 1;
 
-      this.showMessage(...nameLines, ...menuLines);
-      this.terminal.playSounds(Sound.CHIME, Sound.ENDLESS_WIND);
+      this.showMessage(...nameLines);
+      this.screen.playSounds(Sound.CHIME, Sound.ENDLESS_WIND);
 
       const choice = await this.waitForOneOf(TEMPLE_CHOICES);
-
-      // Keep the temple's name but clear the menu.
-      this.showMessage(...nameLines);
 
       if (choice === 'leave') {
         return;
       }
 
-      this.terminal.playSounds(Sound.WIND);
+      this.screen.playSounds(Sound.WIND);
 
       if (choice === 'advice') {
         await this.askForAdvice(temple);
@@ -361,7 +333,7 @@ export class Game {
     // player gets the same answer as when the temple has no advice left.
     if (discovery === null) {
       this.showPrompt(...createLines('noAdvice'));
-      await this.terminal.pause(MESSAGE_PAUSE_MS);
+      await this.screen.pause();
       return;
     }
 
@@ -372,7 +344,7 @@ export class Game {
       column: cell.column + 1,
       row: cell.row + 1,
     }));
-    await this.terminal.pause(MESSAGE_PAUSE_MS);
+    await this.screen.pause();
   }
 
   findUndiscoveredPlace() {
@@ -410,18 +382,18 @@ export class Game {
       this.score += POINTS.MASTER_JOINS;
       const master = this.recruitRandomHelper(this.masters);
       this.showPrompt(...createLines('masterJoins', { name: master.name }));
-      this.terminal.playSounds(Sound.MASTER_JOINS, Sound.WIND);
+      this.screen.playSounds(Sound.MASTER_JOINS, Sound.WIND);
     } else if (isPriestAvailable) {
       temple.priestsLeft -= 1;
       this.score += POINTS.PRIEST_JOINS;
       const priest = this.recruitRandomHelper(this.priests);
       this.showPrompt(...createLines('priestJoins', { name: priest.name }));
-      this.terminal.playSounds(Sound.PRIEST_JOINS, Sound.WIND);
+      this.screen.playSounds(Sound.PRIEST_JOINS, Sound.WIND);
     } else {
       this.showPrompt(...createLines('nobodyJoins'));
     }
 
-    await this.terminal.pause(MESSAGE_PAUSE_MS);
+    await this.screen.pause();
   }
 
   recruitRandomHelper(helpers) {
@@ -444,11 +416,11 @@ export class Game {
     cell.isRevealed = true;
     this.days -= 1;
     this.showMessage(...createLines('outlawsAttack', { count: outlawCount }));
-    this.terminal.playSounds(
+    this.screen.playSounds(
       createFightSound(outlawCount, this.random),
       Sound.WIND,
     );
-    await this.terminal.pause(MESSAGE_PAUSE_MS);
+    await this.screen.pause();
 
     const helpersToSurvive = outlawCount / RULES.OUTLAWS_PER_HELPER_TO_SURVIVE;
 
@@ -482,7 +454,7 @@ export class Game {
     if (this.countHelpers() <= helpersToStayUnharmed) {
       await this.sufferCasualties();
     } else {
-      await this.terminal.pause(MESSAGE_PAUSE_MS);
+      await this.screen.pause();
     }
 
     this.enterVacantArea(cell);
@@ -505,8 +477,8 @@ export class Game {
       casualtiesLeft -= 1;
       this.score += POINTS.PRIEST_DIES;
       this.showLastLine(...createLines('priestDies', { name: priest.name }));
-      this.terminal.playSounds(Sound.HELPER_DIES, Sound.WIND);
-      await this.terminal.pause(MESSAGE_PAUSE_MS);
+      this.screen.playSounds(Sound.HELPER_DIES, Sound.WIND);
+      await this.screen.pause();
     }
 
     const masterCasualties = Math.min(casualtiesLeft, this.countMasters());
@@ -515,8 +487,8 @@ export class Game {
       const master = this.killRandomHelper(this.masters);
 
       this.showLastLine(...createLines('masterDies', { name: master.name }));
-      this.terminal.playSounds(Sound.HELPER_DIES, Sound.WIND);
-      await this.terminal.pause(MESSAGE_PAUSE_MS);
+      this.screen.playSounds(Sound.HELPER_DIES, Sound.WIND);
+      await this.screen.pause();
     }
 
     // Quirk kept from the original: this penalty applies once however many
@@ -556,7 +528,7 @@ export class Game {
     }
 
     this.draw();
-    await this.terminal.pause(MESSAGE_PAUSE_MS);
+    await this.screen.pause();
   }
 
   killRandomHelper(helpers) {
@@ -573,8 +545,8 @@ export class Game {
   async meetMystic(cell) {
     cell.isRevealed = true;
     this.showMessage(...createLines('mystic', { name: cell.name }));
-    this.terminal.playSounds(Sound.MYSTIC, Sound.WIND);
-    await this.terminal.pause(MESSAGE_PAUSE_MS);
+    this.screen.playSounds(Sound.MYSTIC, Sound.WIND);
+    await this.screen.pause();
 
     const canDefeatMystic =
       this.countPriests() >= RULES.PRIESTS_TO_DEFEAT_MYSTIC &&
@@ -593,7 +565,7 @@ export class Game {
 
       this.movePlayerTo(destination);
       this.showPrompt(...createLines('mysticSpell'));
-      await this.terminal.pause(MESSAGE_PAUSE_MS);
+      await this.screen.pause();
       this.enterVacantArea(destination);
     } else {
       this.showPrompt(...createLines('mysticKills'));
@@ -610,7 +582,7 @@ export class Game {
     this.days -= daysTaken;
     this.score += POINTS.MYSTIC_DEFEATED;
     this.showPrompt(...createLines('mysticDefeated', { days: daysTaken }));
-    await this.terminal.pause(MESSAGE_PAUSE_MS);
+    await this.screen.pause();
 
     this.enterVacantArea(cell);
   }
@@ -628,7 +600,7 @@ export class Game {
     }
 
     this.showMessage(...createLines('dungeon', { name: dungeon.name }));
-    this.terminal.playSounds(Sound.DUNGEON, Sound.WIND);
+    this.screen.playSounds(Sound.DUNGEON, Sound.WIND);
 
     const hasEnoughHelpers =
       this.countPriests() >= RULES.PRIESTS_TO_OPEN_DUNGEON &&
@@ -636,12 +608,12 @@ export class Game {
 
     if (!hasEnoughHelpers) {
       this.showPrompt(...createLines('dungeonClosed'));
-      await this.terminal.pause(MESSAGE_PAUSE_MS);
+      await this.screen.pause();
       return;
     }
 
     this.showPrompt(...createLines('openDungeon'));
-    this.terminal.playSounds(Sound.CHIME, Sound.ENDLESS_WIND);
+    this.screen.playSounds(Sound.CHIME, Sound.ENDLESS_WIND);
     const choice = await this.waitForOneOf(['yes', 'no']);
 
     if (choice === 'no') {
@@ -660,7 +632,7 @@ export class Game {
       princess: NAMES.princess,
       days: daysLost,
     }));
-    await this.terminal.pause(MESSAGE_PAUSE_MS);
+    await this.screen.pause();
   }
 
   // ==========================================================================
@@ -677,8 +649,8 @@ export class Game {
       princess: NAMES.princess,
       days: this.days,
     }));
-    this.terminal.playSounds(Sound.VICTORY);
-    await this.terminal.pause(LONG_PAUSE_MS);
+    this.screen.playSounds(Sound.VICTORY);
+    await this.screen.pause();
   }
 
   /** Replaces the player with a grave. The reason is already on screen. */
@@ -691,7 +663,7 @@ export class Game {
     this.isGameOver = true;
 
     this.draw();
-    await this.terminal.pause(MESSAGE_PAUSE_MS);
+    await this.screen.pause();
   }
 
   /** Reveals the map and records the score if it is high enough. */
@@ -701,19 +673,21 @@ export class Game {
     }
 
     this.draw();
-    this.terminal.playSounds(Sound.REVEAL);
+    this.screen.playSounds(Sound.REVEAL);
 
     await this.loadHighScores();
 
     if (isHighScore(this.highScores, this.score)) {
       const name = await this.askForName();
-      this.hasEnteredName = true;
       this.showMessage();
       await this.saveHighScore({
         name,
         score: this.score,
         hasWon: this.hasWon,
       });
+    } else {
+      // Entering a name gives the time to look at the map. Otherwise, wait.
+      await this.screen.pause();
     }
   }
 
@@ -733,53 +707,16 @@ export class Game {
       // Keep playing: the score is still remembered until the game closes.
       this.highScores = insertHighScore(this.highScores, entry);
       this.showMessage('', ...createLines('scoreNotSaved'));
-      await this.terminal.pause(MESSAGE_PAUSE_MS);
+      await this.screen.pause();
     }
   }
 
   /** Reads a name made only of letters, as in the original. */
   askForName() {
     this.showMessage('', ...createLines('enterName'));
-    this.terminal.playSounds(Sound.BEEP);
+    this.screen.playSounds(Sound.BEEP);
 
-    return this.terminal.readName(MAX_NAME_LENGTH, (typedName) => {
-      this.showPrompt('', `> ${typedName}_`);
-    });
-  }
-
-  /** Returns true to play again, or false to quit. */
-  async showEndMenu() {
-    // The web site always shows a button for the high scores, and has nothing
-    // to quit to. The player only has to go back to the title screen.
-    if (this.terminal.hasButtons) {
-      // Entering a name already gave the time to look at the map.
-      if (!this.hasEnteredName) {
-        await this.terminal.pause();
-      }
-
-      await this.terminal.showTitleScreen();
-      return true;
-    }
-
-    while (true) {
-      this.showMessage('', ...createLines('endMenu'));
-      this.terminal.playSounds(Sound.BEEP);
-      const key = await this.waitForOneOf(['1', '2', '3']);
-
-      if (key === '3') {
-        return false;
-      }
-
-      if (key === '2') {
-        this.showMessage('', ...createLines('playAgain'));
-        await this.terminal.pause(SHORT_PAUSE_MS);
-        return true;
-      }
-
-      this.terminal.drawHighScores(this.highScores);
-      await this.terminal.waitForKey();
-      this.terminal.playSounds(Sound.REVEAL);
-    }
+    return this.screen.readName(MAX_NAME_LENGTH);
   }
 
   // ==========================================================================
@@ -851,12 +788,12 @@ export class Game {
    */
   async waitForOneOf(choices) {
     while (true) {
-      const key = await this.terminal.waitForKey(choices);
+      const key = await this.screen.waitForKey(choices);
       const choice = choices.find((name) => getChoiceKey(name) === key);
 
       if (choice !== undefined) {
         // Don't let old sounds pile up when the player is quick.
-        this.terminal.stopSounds();
+        this.screen.stopSounds();
         return choice;
       }
     }
@@ -884,7 +821,7 @@ export class Game {
   }
 
   draw() {
-    this.terminal.drawGame({
+    this.screen.drawGame({
       days: this.days,
       priestCount: this.countPriests(),
       masterCount: this.countMasters(),

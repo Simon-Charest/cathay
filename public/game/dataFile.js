@@ -1,6 +1,6 @@
-/** Reads a JSON file of the data folder, on the web site or on a computer. */
+/** Reads a JSON file of the data folder, on the web site or in the unit tests. */
 export async function loadDataFile(fileName) {
-  // The terminal version and the unit tests read the file from the disk.
+  // The unit tests read the file from the disk.
   if (import.meta.url.startsWith('file:')) {
     const { readFile } = await import('node:fs/promises');
     const fileUrl = new URL(`../../data/${fileName}`, import.meta.url);
