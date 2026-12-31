@@ -1,12 +1,12 @@
 {
   "dungeons": [
-    "Lou Ming",
+    "Lü Meng",
     "Song Jiang"
   ],
   "hero": "Zhu Xi",
   "masters": [
     "Chen Duxiu",
-    "Dai Jing",
+    "Dai Zhen",
     "Guan Yu",
     "Han Fei",
     "Zhang Fei"
@@ -15,7 +15,7 @@
     "Qu Yuan",
     "Sima Xiangru",
     "Xiao Tong",
-    "Xunzi",
+    "Xun Kuang",
     "Zhuge Liang"
   ],
   "priests": [
@@ -26,7 +26,7 @@
     "Ji Yun",
     "Li Bai",
     "Li Yu",
-    "Linqing",
+    "Lin Chong",
     "Mao Dun",
     "Shen Fu",
     "Su Shi",
@@ -35,7 +35,7 @@
     "Xuanzang",
     "Yuan Mei"
   ],
-  "princess": "Xhi Khi",
+  "princess": "Cixi",
   "temples": [
     "Chang'an",
     "Dunhuang",

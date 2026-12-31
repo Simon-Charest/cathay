@@ -95,7 +95,7 @@ h1 {
   margin: 0.5rem 0;
   /* Small enough for the longest message to fit on its line when the game is
      narrow (100cqw is the width of #game). */
-  font-size: clamp(0.7rem, 3.9cqw, 1rem);
+  font-size: clamp(0.7rem, 3.8cqw, 1rem);
   color: var(--light-green);
   text-align: center;
   white-space: pre-line;

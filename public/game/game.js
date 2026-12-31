@@ -253,11 +253,11 @@ export class Game {
       case CellType.OUTLAWS:
         return `a band of ${cell.outlawCount} outlaws.`;
       case CellType.TEMPLE:
-        return `${cell.name} Temple.`;
+        return `the ${cell.name} Temple.`;
       case CellType.MYSTIC:
         return `${cell.name} the Mystic.`;
       case CellType.DUNGEON:
-        return `${cell.name} Dungeon.`;
+        return `the ${cell.name} Dungeon.`;
       default:
         return 'empty land.';
     }
@@ -716,7 +716,7 @@ export class Game {
     this.showMessage(
       `You have found ${NAMES.princess}`,
       'and helped her to get free.',
-      `You win with ${this.days} days left!`,
+      `You win with ${this.days} ${this.days === 1 ? 'day' : 'days'} left!`,
     );
     this.terminal.playSounds(Sound.VICTORY);
     await this.terminal.pause(LONG_PAUSE_MS);
@@ -805,7 +805,7 @@ export class Game {
     while (true) {
       this.showMessage(
         '',
-        'Press 1 for high score list',
+        'Press 1 for the high score list',
         'Press 2 to play',
         'Press 3 to quit',
       );

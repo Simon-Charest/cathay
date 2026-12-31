@@ -22,7 +22,7 @@ It needs Node.js 18 or later and has no other dependencies.
 ## Changing the names
 
 Edit `data/names.json`: the hero, the princess, the temples, priests, masters,
-mystics and dungeons. Titles such as PRINCESS or TEMPLE are added by the game.
+mystics and dungeons. Titles such as Princess or Temple are added by the game.
 
 You can also add or remove names. Each temple needs three priests and one master
 of its own. `npm test` tells you if something is wrong with the file.
@@ -41,7 +41,8 @@ of its own. `npm test` tells you if something is wrong with the file.
 The script runs the unit tests, commits and pushes every change to GitHub,
 uploads the game and runs `deploy/install.sh` on the server. That sets up the
 `cathay` service, the nginx site and the HTTPS certificate. Use
-`-Message "..."` to describe the changes. The server needs Debian or Ubuntu, nginx, and Node.js 18 or later.
+`-Message "..."` to describe the changes. The server needs Debian or Ubuntu,
+nginx, and Node.js 18 or later.
 
 The high scores of the site are kept on the server, in
 `/var/lib/cathay/high_score.txt`. The first deployment starts them with the ones

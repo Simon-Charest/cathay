@@ -6,6 +6,10 @@
  * the wrong place, and the last one, "LOU MING", was never read. names.json has
  * them back in place, in modern spelling (pinyin): HAN FEI is a master again,
  * CH'ANG-AN a temple, HSUN-TZU a mystic, MAO TUN a priest and LOU MING a dungeon.
+ * Some are probably typing mistakes: LOU MING for the general Lü Meng, SUN CHIANG
+ * for the outlaw Song Jiang (Sung Chiang), LIN CHING for Lin Chong (Lin Ch'ung),
+ * from the same novel, and TAI CHING for the philosopher Dai Zhen (Tai Chen).
+ * HSUN-TZU (Xunzi) means "Master Xun"; names.json has his real name, Xun Kuang.
  */
 
 import { RULES } from './constants.js';

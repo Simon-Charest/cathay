@@ -1,7 +1,7 @@
 {
   "name": "cathay",
   "version": "1.0.0",
-  "description": "Terminal port of Cathay, a TI-99/4A Extended BASIC adventure game, by Merlin Programs",
+  "description": "Terminal and web port of Cathay, a TI-99/4A Extended BASIC adventure game by Merlin Programs",
   "type": "module",
   "main": "src/main.js",
   "scripts": {

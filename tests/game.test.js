@@ -114,6 +114,14 @@ describe('moving and looking', () => {
     assert.ok(terminal.hasShown('the Great Wall'));
   });
 
+  test('looking gives the name of a temple', async () => {
+    const { game, terminal } = createGame({ keys: ['RIGHT'] });
+    placeEast(game, createTemple());
+    await game.takeTurn();
+
+    assert.ok(terminal.hasShown('To the east\nthere is the Yangtze Temple.'));
+  });
+
   test('looking says what is there', async () => {
     const { game, terminal } = createGame({ keys: ['RIGHT'] });
     const cell = placeEast(game, { type: CellType.OUTLAWS, outlawCount: 12 });
@@ -305,6 +313,14 @@ describe('dungeons', () => {
       'and helped her to get free.',
       'You win with 128 days left!',
     ].join('\n')));
+  });
+
+  test('says "1 day" and not "1 days"', async () => {
+    const { game, terminal } = createGame();
+    game.days = 1;
+    await game.winGame();
+
+    assert.ok(terminal.hasShown('You win with 1 day left!'));
   });
 
   test('opening the wrong one costs days', async () => {
