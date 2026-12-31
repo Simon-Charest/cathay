@@ -183,7 +183,7 @@ try {
     }
 
     Write-Host '== Packing the game'
-    $content = @('public', 'src', 'deploy', 'package.json', 'data/names.json')
+    $content = @('public', 'src', 'deploy', 'package.json', 'data/names.json', 'data/strings.json')
     if (Test-Path -LiteralPath $localScores -PathType Leaf) {
         $content += 'data/high_score.txt'
     }

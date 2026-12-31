@@ -6,10 +6,11 @@ import {
   LOGO_BITMAP,
   LOOK_KEYS,
   MAP_COLUMNS,
+  NAME_LETTER,
   SIGNATURE_BITMAP,
 } from '../public/game/constants.js';
 import { KeyQueue } from '../public/game/keyQueue.js';
-import { splitNames } from '../public/game/names.js';
+import { createLines, getText, splitNames } from '../public/game/language.js';
 
 const ENTER_ALTERNATE_SCREEN = '\x1b[?1049h';
 const LEAVE_ALTERNATE_SCREEN = '\x1b[?1049l';
@@ -20,6 +21,8 @@ const CLEAR_TO_END_OF_LINE = '\x1b[K';
 const CLEAR_TO_END_OF_SCREEN = '\x1b[J';
 
 const TITLE_PAUSE_MS = 6000;
+// Width of the title and of the high score list.
+const PAGE_WIDTH = 64;
 
 const TILE_WIDTH = 4;
 const TILE_HEIGHT = 2;
@@ -97,6 +100,10 @@ function bitmapToLines(columns) {
   return lines;
 }
 
+function centre(text) {
+  return ' '.repeat(Math.max(0, Math.floor((PAGE_WIDTH - text.length) / 2))) + text;
+}
+
 /** Plays the game in a console: everything that touches the terminal: drawing, reading keys and waiting. */
 export class Terminal {
   constructor(input = process.stdin, output = process.stdout) {
@@ -158,8 +165,9 @@ export class Terminal {
       return upperCaseName;
     }
 
-    const isPrintable = /^[ -~]$/.test(key.sequence ?? '');
-    return isPrintable ? key.sequence : null;
+    const text = key.sequence ?? '';
+    const isPrintable = /^[ -~]$/.test(text) || NAME_LETTER.test(text);
+    return isPrintable ? text : null;
   }
 
   /** Waits for any key and returns its name, always in upper case. */
@@ -188,7 +196,7 @@ export class Terminal {
 
       if (key === 'BACKSPACE') {
         name = name.slice(0, -1);
-      } else if (/^[A-Za-z]$/.test(key) && name.length < maxLength) {
+      } else if (NAME_LETTER.test(key) && name.length < maxLength) {
         name += key;
       }
     }
@@ -223,21 +231,26 @@ export class Terminal {
 
     this.drawLines([
       '',
-      '                        Merlin Programs',
-      '                            presents',
+      ...createLines('title').map((line) => centre(line())),
       '',
       ...logoLines.map((line) => Color.RED + line),
       '',
-      '                               by',
+      centre(getText('terminal.by')),
       '',
       ...signatureLines.map((line) => Color.CYAN + line),
       '',
-      `${Color.GRAY}         Press any key to continue, Ctrl+C to quit`,
+      Color.GRAY + centre(getText('terminal.titleHelp')),
     ]);
   }
 
   /** Draws the status, the map and the four message lines. */
   drawGame({ days, priestCount, masterCount, score, map, player, messageLines }) {
+    const labels = [
+      getText('screen.days').padEnd(8),
+      getText('screen.priests').padEnd(10),
+      getText('screen.masters').padEnd(9),
+      getText('screen.score'),
+    ];
     const statusValues = [
       String(Math.max(days, 0)).padEnd(8),
       String(priestCount).padEnd(10),
@@ -246,7 +259,7 @@ export class Terminal {
     ];
 
     this.drawLines([
-      `${Color.WHITE} Moves   Priests   Masters  Score`,
+      `${Color.WHITE} ${labels.join('')}`,
       ` ${statusValues.join('')}`,
       ...this.buildMapLines(map, player),
       ...messageLines.map((line) => ` ${this.highlightNames(line)}`),
@@ -316,11 +329,11 @@ export class Terminal {
 
     this.drawLines([
       '',
-      '                         High score list',
+      centre(getText('screen.highScoreList')),
       '',
       ...rows,
       '',
-      '                     Press any key when ready',
+      centre(getText('terminal.anyKey')),
     ]);
   }
 }

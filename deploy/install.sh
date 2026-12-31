@@ -45,7 +45,7 @@ done
 tls_port=$((port + 1))
 cert_dir="/etc/letsencrypt/live/$domain"
 source_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-[ -f "$source_dir/src/server.js" ] && [ -f "$source_dir/data/names.json" ] || die "The game was not found in $source_dir"
+[ -f "$source_dir/src/server.js" ] && [ -f "$source_dir/data/strings.json" ] || die "The game was not found in $source_dir"
 
 # --- Checks, before anything is changed --------------------------------------
 
@@ -92,7 +92,7 @@ fi
 rm -rf "$app_dir.new"
 mkdir -p "$app_dir.new/data"
 cp -r "$source_dir/public" "$source_dir/src" "$source_dir/package.json" "$app_dir.new/"
-cp "$source_dir/data/names.json" "$app_dir.new/data/"
+cp "$source_dir/data/names.json" "$source_dir/data/strings.json" "$app_dir.new/data/"
 chown -R root:root "$app_dir.new"
 chmod -R u=rwX,go=rX "$app_dir.new"
 

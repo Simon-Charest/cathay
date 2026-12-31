@@ -76,6 +76,8 @@ export const POINTS = Object.freeze({
 // The original kept 5.
 export const HIGH_SCORE_COUNT = 20;
 export const MAX_NAME_LENGTH = 15;
+// What a player's name can contain. The original only had capital letters.
+export const NAME_LETTER = /^[A-Za-zÀ-ÖØ-öø-ÿŒœ]$/;
 
 // --- Directions the player can move or look in ------------------------------
 

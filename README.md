@@ -73,8 +73,26 @@ The 20 best scores are kept. A * marks the games where the princess was rescued.
 - `src/`: the terminal version and the web server
 - `deploy/`: the installer that runs on the web server
 - `tests/`: the unit tests
-- `data/`: `names.json`, and `high_score.txt` once a score is saved. The original
+- `data/`: `names.json`, `strings.json`, and `high_score.txt` once a score is saved. The original
   program is not published
+
+## Languages
+
+The game is in English and Canadian French. On the web site, the flag at the top
+right changes the language at any time. The terminal version uses the computer's
+language, or the one you choose: `npm start -- fr` or `npm start -- en`.
+
+All the texts are in `data/strings.json`, in both languages:
+
+- `*stars*` surround the titles and names shown in another colour.
+- `{name}` is replaced by a value, and `{days:day|days}` by a singular or plural.
+- `(A)dvice` means that the A key makes this choice.
+
+To add a language, copy the whole `"en"` part, give it a language code such as
+`"es"`, translate it, and add its flag to `public/flags/`. `npm test` checks that
+nothing is missing, that the lines fit on a phone and that no key is used twice.
+
+The flags are public domain drawings from Wikimedia Commons.
 
 ## Changing the names
 

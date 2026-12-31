@@ -10,16 +10,16 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { MAX_NAME_LENGTH } from '../public/game/constants.js';
+import { MAX_NAME_LENGTH, NAME_LETTER } from '../public/game/constants.js';
 import { HighScoreFile } from './highScoreFile.js';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const HOST = process.env.HOST ?? '127.0.0.1';
 
 const PUBLIC_FOLDER = fileURLToPath(new URL('../public', import.meta.url));
-// The only file of data/ that browsers may read.
-const NAMES_URL = '/data/names.json';
-const NAMES_FILE = fileURLToPath(new URL('../data/names.json', import.meta.url));
+const DATA_FOLDER = fileURLToPath(new URL('../data', import.meta.url));
+// The only files of data/ that browsers may read.
+const PUBLIC_DATA_URLS = ['/data/names.json', '/data/strings.json'];
 const HIGH_SCORES_URL = '/api/high-scores';
 
 const MAX_BODY_BYTES = 1000;
@@ -31,6 +31,7 @@ const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
 };
 
 const COMMON_HEADERS = {
@@ -104,7 +105,7 @@ async function readHighScoreEntry(request) {
   const isNameValid =
     typeof name === 'string' &&
     name.length <= MAX_NAME_LENGTH &&
-    /^[A-Za-z]*$/.test(name);
+    [...name].every((letter) => NAME_LETTER.test(letter));
   const isScoreValid =
     Number.isInteger(score) && score > 0 && score <= MAX_SCORE;
 
@@ -134,14 +135,14 @@ async function handleFile(request, response, urlPath) {
   }
 
   const relativePath = urlPath === '/' ? 'index.html' : urlPath.slice(1);
-  const isNamesFile = urlPath === NAMES_URL;
-  const filePath = isNamesFile
-    ? NAMES_FILE
+  const isDataFile = PUBLIC_DATA_URLS.includes(urlPath);
+  const filePath = isDataFile
+    ? path.join(DATA_FOLDER, path.basename(urlPath))
     : path.resolve(PUBLIC_FOLDER, relativePath);
   const contentType = CONTENT_TYPES[path.extname(filePath)];
   const isInsidePublicFolder = filePath.startsWith(PUBLIC_FOLDER + path.sep);
 
-  if ((!isInsidePublicFolder && !isNamesFile) || !contentType) {
+  if ((!isInsidePublicFolder && !isDataFile) || !contentType) {
     throw new HttpError(404, 'Not found');
   }
 

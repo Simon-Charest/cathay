@@ -28,12 +28,62 @@ main {
   padding: 0.5rem;
 }
 
+/* --- Top line: small buttons, always visible, around the title ------------ */
+
+header {
+  container-type: inline-size;
+}
+
+header div {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.25rem;
+  align-items: center;
+  min-height: 1.6rem;
+}
+
+header span {
+  display: flex;
+  gap: 0.3rem;
+  justify-content: end;
+}
+
+header button {
+  justify-self: start;
+  min-height: 1.6rem;
+  padding: 0 0.5rem;
+  border-width: 1px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+#language-button {
+  display: flex;
+  align-items: center;
+  padding: 0 0.15rem;
+}
+
+#language-flag {
+  object-fit: cover;
+}
+
 h1 {
   margin: 0;
   color: var(--dark-red);
   font-size: 1.1rem;
   letter-spacing: 0.4em;
   text-align: center;
+}
+
+@container (max-width: 30rem) {
+  header button {
+    padding: 0 0.3rem;
+  }
+
+  h1 {
+    font-size: 1rem;
+    letter-spacing: 0;
+  }
 }
 
 /* --- Status --------------------------------------------------------------- */
@@ -161,25 +211,6 @@ input {
 button {
   cursor: pointer;
   touch-action: manipulation;
-}
-
-/* The two small buttons at the top, always visible. */
-#high-scores-button,
-#sound-button {
-  position: absolute;
-  top: 0.35rem;
-  min-height: 1.6rem;
-  padding: 0 0.5rem;
-  border-width: 1px;
-  font-size: 0.75rem;
-}
-
-#high-scores-button {
-  left: 0.5rem;
-}
-
-#sound-button {
-  right: 0.5rem;
 }
 
 button:hover {

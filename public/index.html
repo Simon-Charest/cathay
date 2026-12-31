@@ -11,39 +11,47 @@
   </head>
   <body>
     <main>
-      <h1>Cathay</h1>
-      <button id="high-scores-button" type="button">H(i)gh scores</button>
-      <button id="sound-button" type="button">Sound (o)n</button>
+      <!-- The texts come from data/strings.json. -->
+      <header>
+        <div>
+          <button id="high-scores-button" type="button" data-text="screen.highScoresButton"></button>
+          <h1>Cathay</h1>
+          <span>
+            <button id="sound-button" type="button"></button>
+            <button id="language-button" type="button"><img id="language-flag" alt="" width="30" height="20"></button>
+          </span>
+        </div>
+      </header>
 
       <dl id="status">
-        <div><dt>Moves</dt><dd id="days"></dd></div>
-        <div><dt>Priests</dt><dd id="priests"></dd></div>
-        <div><dt>Masters</dt><dd id="masters"></dd></div>
-        <div><dt>Score</dt><dd id="score"></dd></div>
+        <div><dt data-text="screen.days"></dt><dd id="days"></dd></div>
+        <div><dt data-text="screen.priests"></dt><dd id="priests"></dd></div>
+        <div><dt data-text="screen.masters"></dt><dd id="masters"></dd></div>
+        <div><dt data-text="screen.score"></dt><dd id="score"></dd></div>
       </dl>
 
       <div id="game">
-        <canvas id="map" width="256" height="144" role="img" aria-label="Game map"></canvas>
+        <canvas id="map" width="256" height="144" role="img"></canvas>
 
         <p id="message" aria-live="polite"></p>
 
         <div id="buttons"></div>
 
         <form id="name-form" hidden>
-          <label for="name-input">Name:</label>
+          <label for="name-input" data-text="screen.name"></label>
           <input id="name-input" autocomplete="off" autocapitalize="words" spellcheck="false">
-          <button>OK</button>
+          <button data-text="screen.ok"></button>
         </form>
       </div>
 
       <section id="high-scores" hidden>
-        <h2>High score list</h2>
+        <h2 data-text="screen.highScoreList"></h2>
         <ol id="high-score-list"></ol>
         <p id="high-scores-error" role="alert"></p>
-        <button id="close-high-scores-button" type="button">(C)ontinue</button>
+        <button id="close-high-scores-button" type="button" data-text="choices.continue"></button>
       </section>
 
-      <noscript>This game needs JavaScript.</noscript>
+      <noscript>This game needs JavaScript. Ce jeu a besoin de JavaScript.</noscript>
     </main>
   </body>
 </html>

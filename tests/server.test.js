@@ -64,7 +64,7 @@ describe('web server', () => {
     })
   );
 
-  for (const path of ['/', '/main.js', '/style.css', '/game/game.js', '/data/names.json']) {
+  for (const path of ['/', '/main.js', '/style.css', '/game/game.js', '/data/names.json', '/data/strings.json', '/flags/quebec.svg']) {
     test(`sends ${path}`, async () => {
       assert.equal((await send(path)).status, 200);
     });

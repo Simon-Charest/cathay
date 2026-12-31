@@ -1,13 +1,25 @@
 import {
-  HIGH_SCORE_COUNT,
   CellType,
+  HIGH_SCORE_COUNT,
   LOGO_BITMAP,
   MAP_COLUMNS,
   MAP_ROWS,
+  NAME_LETTER,
   SIGNATURE_BITMAP,
 } from './game/constants.js';
 import { KeyQueue } from './game/keyQueue.js';
-import { splitNames } from './game/names.js';
+import {
+  STRINGS,
+  createLines,
+  findKey,
+  findLanguage,
+  getChoiceKey,
+  getLanguage,
+  getNextLanguage,
+  getText,
+  setLanguage,
+  splitNames,
+} from './game/language.js';
 import { Sound } from './game/sounds.js';
 import { SoundPlayer } from './soundPlayer.js';
 import * as sprites from './sprites.js';
@@ -46,12 +58,7 @@ const TILES = {
   },
 };
 
-// Ends a pause or leaves a screen. No other key does.
-const CONTINUE_KEY = 'C';
-// Turns the sound on or off at any time.
-const SOUND_KEY = 'O';
-// Opens or closes the high score list at any time.
-const HIGH_SCORES_KEY = 'I';
+const LANGUAGE_STORAGE_KEY = 'cathay-language';
 
 // Browser names of the arrow keys, and the names used by the game.
 const BROWSER_ARROW_KEYS = {
@@ -69,29 +76,20 @@ const ARROW_LABELS = {
   RIGHT: '→',
 };
 
-// Labels of the buttons that are not on the map.
-const MENU_LABELS = {
-  L: '(L)eave',
-  A: '(A)dvice',
-  H: '(H)elp',
-  Y: '(Y)es',
-  N: '(N)o',
-  [CONTINUE_KEY]: '(C)ontinue',
-};
-
-// What screen readers say for the direction buttons.
-const SPOKEN_LABELS = {
-  W: 'Move north, W',
-  A: 'Move west, A',
-  S: 'Move south, S',
-  D: 'Move east, D',
-  UP: 'Look north, up arrow',
-  LEFT: 'Look west, left arrow',
-  DOWN: 'Look south, down arrow',
-  RIGHT: 'Look east, right arrow',
-};
-
 const findElement = (id) => document.getElementById(id);
+
+/** Uses the language chosen last time, or else the browser's. */
+export function useSavedLanguage() {
+  let savedLanguage = null;
+
+  try {
+    savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+  } catch {
+    // Storage may be blocked.
+  }
+
+  setLanguage(findLanguage([savedLanguage, ...navigator.languages]));
+}
 
 /** Plays the game in a web page: drawing, keyboard and on-screen buttons. */
 export class BrowserScreen {
@@ -107,12 +105,18 @@ export class BrowserScreen {
 
     this.canvas = findElement('map');
     this.context = this.canvas.getContext('2d');
-    this.shownButtonKeys = [];
+    this.shownChoices = [];
+    this.isTitleShown = false;
+    // The game replaces this, to show its message in the new language.
+    this.onLanguageChange = () => {};
 
     document.addEventListener('keydown', (event) => this.handleKeydown(event));
 
     findElement('sound-button').addEventListener('click', () => this.toggleSound());
-    this.updateSoundButton();
+    findElement('language-button').addEventListener('click', () => (
+      this.toggleLanguage()
+    ));
+    this.updateTexts();
 
     findElement('high-scores-button').addEventListener('click', () => (
       this.toggleHighScores()
@@ -142,8 +146,55 @@ export class BrowserScreen {
   updateSoundButton() {
     const { isMuted } = this.soundPlayer;
     findElement('sound-button').textContent = isMuted
-      ? 'Sound (o)ff'
-      : 'Sound (o)n';
+      ? getText('screen.soundOff')
+      : getText('screen.soundOn');
+  }
+
+  // --- Language -------------------------------------------------------------
+
+  toggleLanguage() {
+    setLanguage(getNextLanguage());
+
+    try {
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, getLanguage());
+    } catch {
+      // Storage may be blocked: the choice then lasts until the page closes.
+    }
+
+    this.updateTexts();
+
+    // Show the same buttons again, with their new labels.
+    const choices = this.shownChoices;
+    this.shownChoices = [];
+    this.showButtons(choices);
+
+    if (this.isTitleShown) {
+      this.showTitleMessage();
+    } else {
+      this.onLanguageChange();
+    }
+
+    this.returnToName();
+  }
+
+  /** Writes everything on the page that is not a message or a game button. */
+  updateTexts() {
+    const nextLanguage = STRINGS[getNextLanguage()];
+    const languageButton = findElement('language-button');
+
+    document.documentElement.lang = `${getLanguage()}-CA`;
+
+    for (const element of document.querySelectorAll('[data-text]')) {
+      element.textContent = getText(element.dataset.text);
+    }
+
+    this.canvas.setAttribute('aria-label', getText('screen.map'));
+    this.updateSoundButton();
+
+    // The flag shows the language that the button switches to.
+    findElement('language-flag').src = `flags/${nextLanguage.flag}`;
+    languageButton.title = nextLanguage.languageName;
+    languageButton.setAttribute('aria-label', nextLanguage.languageName);
   }
 
   // --- Keyboard and buttons -------------------------------------------------
@@ -163,13 +214,13 @@ export class BrowserScreen {
     const key = event.key.toUpperCase();
 
     // The keys handled first never reach the game.
-    if (key === SOUND_KEY) {
+    if (key === findKey(getText('screen.soundOn'))) {
       this.toggleSound();
-    } else if (key === HIGH_SCORES_KEY) {
+    } else if (key === findKey(getText('screen.highScoresButton'))) {
       this.toggleHighScores();
     } else if (this.areHighScoresOpen) {
       // The game waits behind the high score list.
-      if (key === CONTINUE_KEY) {
+      if (key === getChoiceKey('continue')) {
         this.closeHighScores();
       }
     } else if (event.key in BROWSER_ARROW_KEYS) {
@@ -184,21 +235,21 @@ export class BrowserScreen {
   }
 
   /**
-   * Waits for a key. Shows one button for each allowed key.
-   * Without allowed keys, waits until the player continues.
+   * Waits for a key. Shows one button for each choice.
+   * Without choices, waits until the player continues.
    */
-  async waitForKey(allowedKeys) {
-    if (allowedKeys) {
-      this.showButtons(allowedKeys);
+  async waitForKey(choices) {
+    if (choices) {
+      this.showButtons(choices);
       return this.keyQueue.waitForKey();
     }
 
-    this.showButtons([CONTINUE_KEY]);
+    this.showButtons(['continue']);
     let key;
 
     do {
       key = await this.keyQueue.waitForKey();
-    } while (key !== CONTINUE_KEY);
+    } while (key !== getChoiceKey('continue'));
 
     return key;
   }
@@ -214,42 +265,44 @@ export class BrowserScreen {
     this.stopSounds();
   }
 
-  showButtons(keys) {
+  showButtons(choices) {
     // Keep the same buttons when possible, so the selected one stays selected.
-    if (keys.join() === this.shownButtonKeys.join()) {
+    if (choices.join() === this.shownChoices.join()) {
       return;
     }
 
-    const isCompass = keys.includes('S');
-    const labels = isCompass ? ARROW_LABELS : MENU_LABELS;
-    const buttons = keys.map((key) => {
+    const isCompass = choices.includes('S');
+    const labels = isCompass ? ARROW_LABELS : getText('choices');
+    const buttons = choices.map((choice) => {
       const button = document.createElement('button');
 
       button.type = 'button';
-      button.dataset.key = key;
-      button.textContent = labels[key] ?? key;
+      button.dataset.key = choice;
+      button.textContent = labels[choice] ?? choice;
 
       if (isCompass) {
-        button.setAttribute('aria-label', SPOKEN_LABELS[key]);
+        button.setAttribute('aria-label', getText(`screen.${choice}`));
       }
 
-      button.addEventListener('click', () => this.keyQueue.press(key));
+      button.addEventListener('click', () => (
+        this.keyQueue.press(getChoiceKey(choice))
+      ));
       return button;
     });
 
     const container = findElement('buttons');
     container.classList.toggle('compass', isCompass);
     container.replaceChildren(...buttons, ...(isCompass ? this.createCrossLabels() : []));
-    this.shownButtonKeys = keys;
+    this.shownChoices = choices;
   }
 
   /** The words in the middle of the two crosses. */
   createCrossLabels() {
-    return ['Move', 'Look'].map((text) => {
+    return ['move', 'look'].map((name) => {
       const label = document.createElement('span');
 
-      label.className = text.toLowerCase();
-      label.textContent = text;
+      label.className = name;
+      label.textContent = getText(`screen.${name}`);
       // The spoken label of each button already says it.
       label.setAttribute('aria-hidden', 'true');
       return label;
@@ -271,8 +324,10 @@ export class BrowserScreen {
         event.preventDefault();
         form.hidden = true;
 
-        const letters = input.value.replace(/[^A-Za-z]/g, '');
-        resolve(letters.slice(0, maxLength));
+        // NFC makes one character of a letter and its accent.
+        const letters = [...input.value.normalize('NFC')]
+          .filter((letter) => NAME_LETTER.test(letter));
+        resolve(letters.slice(0, maxLength).join(''));
       };
     });
   }
@@ -303,7 +358,7 @@ export class BrowserScreen {
       this.drawHighScores(await this.highScoreStore.load());
     } catch {
       this.drawHighScores([]);
-      error.textContent = 'The high scores could not be loaded.';
+      error.textContent = getText('screen.highScoresNotLoaded');
     }
   }
 
@@ -318,7 +373,11 @@ export class BrowserScreen {
       this.soundPlayer.play([Sound.ENDLESS_WIND]);
     }
 
-    // Go on typing if the list was opened while entering a name.
+    this.returnToName();
+  }
+
+  /** Lets the player go on typing, if they were entering a name. */
+  returnToName() {
     if (!findElement('name-form').hidden) {
       findElement('name-input').focus();
     }
@@ -329,7 +388,9 @@ export class BrowserScreen {
   /** Shows the title until the player continues. */
   async showTitleScreen() {
     this.drawTitleScreen();
+    this.isTitleShown = true;
     await this.waitForKey();
+    this.isTitleShown = false;
     this.stopSounds();
   }
 
@@ -347,7 +408,11 @@ export class BrowserScreen {
     this.drawBitmap(LOGO_BITMAP, left, 40, Palette.DARK_RED, scale);
     this.drawBitmap(SIGNATURE_BITMAP, left, 100, Palette.GRAY, scale);
 
-    this.showMessage(['Merlin Programs', 'presents']);
+    this.showTitleMessage();
+  }
+
+  showTitleMessage() {
+    this.showMessage(createLines('title').map((line) => line()));
   }
 
   drawGame({ days, priestCount, masterCount, score, map, player, messageLines }) {
@@ -394,7 +459,7 @@ export class BrowserScreen {
     const message = findElement('message');
 
     // Changing the text makes screen readers announce it again.
-    if (message.textContent === text) {
+    if (message.textContent === text.replaceAll('*', '')) {
       return;
     }
 

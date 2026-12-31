@@ -36,7 +36,9 @@ class FakeElement {
     this.textContent = children.map((child) => child.textContent).join('');
   }
 
-  setAttribute() {}
+  setAttribute(name, value) {
+    this[name] = value;
+  }
 
   append(...parts) {
     this.textContent = parts.map((part) => part.textContent ?? part).join('');
@@ -56,6 +58,13 @@ globalThis.document = {
     return elements[id];
   },
   createElement: () => new FakeElement(),
+  documentElement: {},
+  // The elements of index.html whose text comes from data/strings.json.
+  querySelectorAll() {
+    const element = document.getElementById('days-label');
+    element.dataset.text = 'screen.days';
+    return [element];
+  },
   addEventListener(type, listener, options) {
     // Leave out the listener that turns the sound on.
     if (type === 'keydown' && !options?.capture) {
@@ -64,13 +73,15 @@ globalThis.document = {
   },
 };
 
-const { BrowserScreen } = await import('../public/browserScreen.js');
+const { BrowserScreen, useSavedLanguage } = await import('../public/browserScreen.js');
+const { getLanguage, setLanguage } = await import('../public/game/language.js');
 const { Sound } = await import('../public/game/sounds.js');
 
 let screen;
 let highScoreStore;
 
 beforeEach(() => {
+  setLanguage('en');
   elements = {};
   keydownListeners = [];
   highScoreStore = { load: async () => [
@@ -110,13 +121,13 @@ test('shows a cross to move and a cross to look on the map', () => {
 });
 
 test('shows other labels in a temple', () => {
-  screen.waitForKey(['A', 'H', 'L']);
+  screen.waitForKey(['advice', 'help', 'leave']);
 
   assert.deepEqual(getLabels(), ['(A)dvice', '(H)elp', '(L)eave']);
 });
 
 test('a button does the same thing as its key', async () => {
-  const key = screen.waitForKey(['A', 'H', 'L']);
+  const key = screen.waitForKey(['advice', 'help', 'leave']);
   getButtons()[1].click();
 
   assert.equal(await key, 'H');
@@ -226,7 +237,7 @@ test('the game ignores keys while the high scores are open', async () => {
 });
 
 test('in a temple, I opens the high scores and H asks for help', async () => {
-  const key = screen.waitForKey(['A', 'H', 'L']);
+  const key = screen.waitForKey(['advice', 'help', 'leave']);
   pressKey('i');
   assert.ok(areHighScoresShown());
   pressKey('h');
@@ -302,4 +313,92 @@ test('the wind comes back when the high scores close', () => {
   pressKey('i');
 
   assert.equal(played.at(-1), Sound.ENDLESS_WIND);
+});
+
+test('the flag changes the language and shows the other one', () => {
+  const button = elements['language-button'];
+  const flag = elements['language-flag'];
+  assert.equal(flag.src, 'flags/quebec.svg');
+  assert.equal(button['aria-label'], 'Français');
+
+  button.click();
+  assert.equal(getLanguage(), 'fr');
+  assert.equal(flag.src, 'flags/canada.svg');
+  assert.equal(button['aria-label'], 'English');
+  assert.equal(document.documentElement.lang, 'fr-CA');
+  assert.equal(elements['days-label'].textContent, 'Jours');
+  assert.equal(elements['sound-button'].textContent, 'Son (m)arche');
+
+  button.click();
+  assert.equal(getLanguage(), 'en');
+  assert.equal(elements['days-label'].textContent, 'Moves');
+});
+
+test('changing the language changes the buttons and their keys', async () => {
+  const key = screen.waitForKey(['advice', 'help', 'leave']);
+  elements['language-button'].click();
+  assert.deepEqual(getLabels(), ['C(o)nseil', '(A)ide', '(P)artir']);
+  getButtons()[2].click();
+
+  assert.equal(await key, 'P');
+});
+
+test('in French, M is for the sound and C still continues', async () => {
+  elements['language-button'].click();
+  pressKey('m');
+  assert.equal(elements['sound-button'].textContent, 'Son (m)uet');
+  pressKey('m');
+
+  const pause = screen.pause();
+  pressKey('c');
+  assert.equal(await hasEnded(pause), true);
+});
+
+test('changing the language tells the game, except on the title screen', async () => {
+  let changeCount = 0;
+  screen.onLanguageChange = () => { changeCount += 1; };
+  screen.drawTitleScreen = () => screen.showTitleMessage();
+
+  const title = screen.showTitleScreen();
+  elements['language-button'].click();
+  assert.equal(elements.message.textContent, 'Merlin Programs\nprésente');
+  assert.equal(changeCount, 0);
+
+  pressKey('c');
+  await title;
+  elements['language-button'].click();
+  assert.equal(changeCount, 1);
+});
+
+test('remembers the language, or else uses the browser language', (context) => {
+  const saved = {};
+  const define = (name, value) => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { value, configurable: true });
+    context.after(() => (
+      original
+        ? Object.defineProperty(globalThis, name, original)
+        : delete globalThis[name]
+    ));
+  };
+
+  define('localStorage', {
+    getItem: (key) => saved[key] ?? null,
+    setItem: (key, value) => { saved[key] = value; },
+  });
+  define('navigator', { languages: ['fr-CA', 'en'] });
+
+  useSavedLanguage();
+  assert.equal(getLanguage(), 'fr');
+  elements['language-button'].click();
+  useSavedLanguage();
+  assert.equal(getLanguage(), 'en');
+});
+
+test('keeps accents in a name', async () => {
+  const name = screen.readName(15);
+  elements['name-input'].value = 'Fe\u0301lix 2';
+  elements['name-form'].onsubmit({ preventDefault() {} });
+
+  assert.equal(await name, 'Félix');
 });

@@ -1,3 +1,4 @@
 /data/*
 !/data/names.json
+!/data/strings.json
 .env

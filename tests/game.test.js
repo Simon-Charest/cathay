@@ -140,7 +140,7 @@ describe('temples', () => {
     const { game, terminal } = createGame({ keys: ['L'] });
     await game.visitTemple(placeEast(game, createTemple()));
 
-    assert.deepEqual(terminal.allowedKeys, [['A', 'H', 'L']]);
+    assert.deepEqual(terminal.allowedKeys, [['advice', 'help', 'leave']]);
     assert.ok(terminal.hasShown('(A)dvice\n(H)elp\n(L)eave'));
     assert.equal(game.days, 128);
     assert.equal(game.score, 300);

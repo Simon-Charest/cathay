@@ -27,7 +27,8 @@ export class FakeTerminal {
   }
 
   drawGame({ messageLines }) {
-    this.messages.push(messageLines.join('\n').trim());
+    // The stars around the names are not shown.
+    this.messages.push(messageLines.join('\n').replaceAll('*', '').trim());
   }
 
   hasShown(text) {

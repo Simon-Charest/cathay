@@ -1,5 +1,5 @@
 /**
- * Reads the names in data/names.json, and finds them in messages.
+ * Reads the names in data/names.json.
  *
  * In the original DATA (lines 1410-1430), "SSU@MA,HSIANG@JU" has a comma in the
  * middle of one name, the poet Sima Xiangru. That moved every later name into
@@ -13,27 +13,10 @@
  */
 
 import { RULES } from './constants.js';
+import { loadDataFile } from './dataFile.js';
 
 // More would not leave enough empty squares on the map.
 const MAX_PLACE_COUNT = 40;
-
-async function loadNames() {
-  // The terminal version and the unit tests read the file from the disk.
-  if (import.meta.url.startsWith('file:')) {
-    const { readFile } = await import('node:fs/promises');
-    const fileUrl = new URL('../../data/names.json', import.meta.url);
-    return JSON.parse(await readFile(fileUrl, 'utf8'));
-  }
-
-  // On the web site, this file is in /game and the names are in /data.
-  const response = await fetch(new URL('../data/names.json', import.meta.url));
-
-  if (!response.ok) {
-    throw new Error(`data/names.json: error ${response.status}`);
-  }
-
-  return response.json();
-}
 
 /** Checks the names, so that a typing mistake cannot break a game later. */
 export function parseNames(names) {
@@ -95,43 +78,4 @@ export function parseNames(names) {
   };
 }
 
-export const NAMES = parseNames(await loadNames());
-
-// Every title and name that stands out in the messages. The longest come first,
-// in case a name is the beginning of another one.
-const HIGHLIGHTED_NAMES = [
-  `Honourable ${NAMES.hero}`,
-  'Princess',
-  'Mystic',
-  NAMES.princess,
-  ...NAMES.temples.map((name) => `${name} Temple`),
-  ...NAMES.mystics.map((name) => `${name} the Mystic`),
-  ...NAMES.dungeons.map((name) => `${name} Dungeon`),
-  ...NAMES.priests.map((name) => `Priest ${name}`),
-  ...NAMES.masters.map((name) => `Master ${name}`),
-].sort((first, second) => second.length - first.length);
-
-/** Lets a name contain characters that mean something else in a pattern. */
-function escapePattern(text) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-// The parentheses make split() keep the names in its result.
-const NAME_PATTERN = new RegExp(`(${HIGHLIGHTED_NAMES.map(escapePattern).join('|')})`);
-
-/**
- * Cuts a message into parts, to show the names in another colour.
- * Example: "This is the Yangtze Temple" becomes
- *   { text: 'This is the ', isName: false }
- *   { text: 'Yangtze Temple', isName: true }
- */
-export function splitNames(message) {
-  return message
-    .split(NAME_PATTERN)
-    .map((text, index) => ({
-      text,
-      // split() puts the names at the odd positions.
-      isName: index % 2 === 1,
-    }))
-    .filter(({ text }) => text !== '');
-}
+export const NAMES = parseNames(await loadDataFile('names.json'));

@@ -1,10 +1,15 @@
 import { Game } from '../public/game/game.js';
+import { findLanguage, getText, setLanguage } from '../public/game/language.js';
 import { HighScoreFile } from './highScoreFile.js';
 import { Terminal } from './terminal.js';
 
 async function main() {
+  // "npm start -- fr" chooses a language. Otherwise, use the computer's.
+  const computerLanguage = Intl.DateTimeFormat().resolvedOptions().locale;
+  setLanguage(findLanguage([process.argv[2], computerLanguage]));
+
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
-    console.error('Cathay must be run in an interactive terminal.');
+    console.error(getText('terminal.notInteractive'));
     process.exitCode = 1;
     return;
   }
