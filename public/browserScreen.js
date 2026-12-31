@@ -254,7 +254,7 @@ export class BrowserScreen {
         event.preventDefault();
         form.hidden = true;
 
-        const letters = input.value.toUpperCase().replace(/[^A-Z]/g, '');
+        const letters = input.value.replace(/[^A-Za-z]/g, '');
         resolve(letters.slice(0, maxLength));
       };
     });

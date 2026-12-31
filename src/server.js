@@ -104,7 +104,7 @@ async function readHighScoreEntry(request) {
   const isNameValid =
     typeof name === 'string' &&
     name.length <= MAX_NAME_LENGTH &&
-    /^[A-Z]*$/.test(name);
+    /^[A-Za-z]*$/.test(name);
   const isScoreValid =
     Number.isInteger(score) && score > 0 && score <= MAX_SCORE;
 

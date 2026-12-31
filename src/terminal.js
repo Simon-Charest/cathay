@@ -141,7 +141,7 @@ export class Terminal {
     }
   }
 
-  /** Returns "ENTER", "BACKSPACE", an arrow, an upper-case character, or null. */
+  /** Returns "ENTER", "BACKSPACE", an arrow, the character typed, or null. */
   getKeyName(key) {
     if (key.name === 'return' || key.name === 'enter') {
       return 'ENTER';
@@ -159,12 +159,13 @@ export class Terminal {
     }
 
     const isPrintable = /^[ -~]$/.test(key.sequence ?? '');
-    return isPrintable ? key.sequence.toUpperCase() : null;
+    return isPrintable ? key.sequence : null;
   }
 
-  /** Waits for any key and returns its name. */
-  waitForKey() {
-    return this.keyQueue.waitForKey();
+  /** Waits for any key and returns its name, always in upper case. */
+  async waitForKey() {
+    const key = await this.keyQueue.waitForKey();
+    return key.toUpperCase();
   }
 
   /** Leaves a message on screen for a while. Pressing a key ends the wait. */
@@ -178,7 +179,8 @@ export class Terminal {
 
     while (true) {
       showName(name);
-      const key = await this.waitForKey();
+      // Straight from the queue, to keep upper and lower case as typed.
+      const key = await this.keyQueue.waitForKey();
 
       if (key === 'ENTER') {
         return name;
@@ -186,7 +188,7 @@ export class Terminal {
 
       if (key === 'BACKSPACE') {
         name = name.slice(0, -1);
-      } else if (/^[A-Z]$/.test(key) && name.length < maxLength) {
+      } else if (/^[A-Za-z]$/.test(key) && name.length < maxLength) {
         name += key;
       }
     }

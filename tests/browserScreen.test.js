@@ -236,6 +236,14 @@ test('in a temple, I opens the high scores and H asks for help', async () => {
   assert.equal(await key, 'H');
 });
 
+test('keeps upper and lower case in a name, but only letters', async () => {
+  const name = screen.readName(5);
+  elements['name-input'].value = ' Si-m0onXY';
+  elements['name-form'].onsubmit({ preventDefault() {} });
+
+  assert.equal(await name, 'Simon');
+});
+
 test('closing the high scores returns to the name being typed', () => {
   screen.readName(15);
   elements['name-input'].isFocused = false;

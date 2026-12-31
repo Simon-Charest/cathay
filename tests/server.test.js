@@ -88,19 +88,19 @@ describe('web server', () => {
   }
 
   test('saves a score and sends the list back', async () => {
-    const posted = await postScore({ name: 'ANN', score: 900, hasWon: true });
+    const posted = await postScore({ name: 'Ann', score: 900, hasWon: true });
     const loaded = await send('/api/high-scores');
 
     assert.equal(posted.status, 200);
     assert.deepEqual(JSON.parse(loaded.text), [
-      { name: 'ANN', score: 900, hasWon: true },
+      { name: 'Ann', score: 900, hasWon: true },
     ]);
   });
 
   const invalidEntries = [
     null,
     {},
-    { name: 'ann', score: 5 },
+    { name: 'Ann2', score: 5 },
     { name: '<B>', score: 5 },
     { name: 'A\nB', score: 5 },
     { name: 'ABCDEFGHIJKLMNOP', score: 5 },

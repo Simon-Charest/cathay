@@ -39,11 +39,11 @@ for (const [bytes, name] of keys) {
 test('reads a name made of letters only', async () => {
   const { terminal, input } = openTerminal();
   const name = terminal.readName(4, () => {});
-  input.write('b1o');
+  input.write('B1o');
   input.write('\x1b[A');
-  input.write('x\x7fbbyy\r');
+  input.write('x\x7fbByy\r');
 
-  assert.equal(await name, 'BOBB');
+  assert.equal(await name, 'BobB');
   terminal.close();
 });
 
