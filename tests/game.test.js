@@ -395,6 +395,17 @@ describe('end of the game', () => {
     assert.ok(!terminal.hasShown('Press'));
   });
 
+  test('with buttons, entering a name leads straight to the title screen', async () => {
+    const { game, terminal } = createGame();
+    terminal.hasButtons = true;
+    game.score = 500;
+    await game.finishGame();
+
+    assert.equal(await game.showEndMenu(), true);
+    assert.equal(terminal.pauseCount, 0);
+    assert.equal(terminal.titleScreenCount, 1);
+  });
+
   test('the name question disappears once answered', async () => {
     const { game, terminal } = createGame();
     game.score = 500;

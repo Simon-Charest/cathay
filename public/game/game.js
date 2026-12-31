@@ -81,6 +81,7 @@ export class Game {
     this.score = 0;
     this.isGameOver = false;
     this.hasWon = false;
+    this.hasEnteredName = false;
     this.player = null;
     this.messageLines = Array(MESSAGE_LINE_COUNT).fill('');
 
@@ -744,6 +745,7 @@ export class Game {
 
     if (isHighScore(this.highScores, this.score)) {
       const name = await this.askForName();
+      this.hasEnteredName = true;
       this.showMessage();
       await this.saveHighScore({
         name,
@@ -788,7 +790,11 @@ export class Game {
     // The web site always shows a button for the high scores, and has nothing
     // to quit to. The player only has to go back to the title screen.
     if (this.terminal.hasButtons) {
-      await this.terminal.pause();
+      // Entering a name already gave the time to look at the map.
+      if (!this.hasEnteredName) {
+        await this.terminal.pause();
+      }
+
       await this.terminal.showTitleScreen();
       return true;
     }
