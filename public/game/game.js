@@ -498,19 +498,23 @@ export class Game {
       'Good fight, but it took',
       `${extraDays + 1} days to defeat them.`,
     );
-    await this.terminal.pause(MESSAGE_PAUSE_MS);
 
     const helpersToStayUnharmed =
       outlawCount / RULES.OUTLAWS_PER_HELPER_TO_WIN_UNHARMED;
 
     if (this.countHelpers() <= helpersToStayUnharmed) {
       await this.sufferCasualties();
+    } else {
+      await this.terminal.pause(MESSAGE_PAUSE_MS);
     }
 
     this.enterVacantArea(cell);
   }
 
-  /** Some helpers die in the battle: priests first, then masters. */
+  /**
+   * Some helpers die in the battle: priests first, then masters.
+   * Each one is shown in turn on the last line, under the result of the battle.
+   */
   async sufferCasualties() {
     const maxCasualties = Math.min(
       this.countHelpers(),
@@ -518,15 +522,12 @@ export class Game {
     );
     let casualtiesLeft = this.randomInteger(1, maxCasualties);
 
-    // Otherwise half of the last sentence would stay above the names.
-    this.showMessage();
-
     while (casualtiesLeft > 0 && this.countPriests() > 0) {
       const priest = this.killRandomHelper(this.priests);
 
       casualtiesLeft -= 1;
       this.score += POINTS.PRIEST_DIES;
-      this.showPrompt(`Priest ${priest.name}`, 'dies fighting the outlaws.');
+      this.showLastLine(`Priest ${priest.name} dies fighting the outlaws.`);
       this.terminal.playSounds(Sound.HELPER_DIES, Sound.WIND);
       await this.terminal.pause(MESSAGE_PAUSE_MS);
     }
@@ -536,7 +537,7 @@ export class Game {
     for (let count = 0; count < masterCasualties; count += 1) {
       const master = this.killRandomHelper(this.masters);
 
-      this.showPrompt(`Master ${master.name}`, 'dies in the battle.');
+      this.showLastLine(`Master ${master.name} dies in the battle.`);
       this.terminal.playSounds(Sound.HELPER_DIES, Sound.WIND);
       await this.terminal.pause(MESSAGE_PAUSE_MS);
     }
@@ -915,6 +916,11 @@ export class Game {
   showPrompt(firstLine, secondLine) {
     const [topLine, nextLine] = this.messageLines;
     this.showMessage(topLine, nextLine, firstLine, secondLine);
+  }
+
+  /** Replaces only the last message line. */
+  showLastLine(line) {
+    this.showMessage(...this.messageLines.slice(0, -1), line);
   }
 
   draw() {

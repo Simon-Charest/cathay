@@ -224,7 +224,7 @@ describe('outlaws', () => {
     const deaths = terminal.messages.filter((message) => message.includes('dies'));
     assert.equal(deaths.length, 2);
     assert.ok(deaths.every((message) => (
-      message.startsWith('Priest ')
+      /^All .+\nGood .+\n\d days to defeat them\.\nPriest .+ dies .+\.$/.test(message)
     )));
   });
 
